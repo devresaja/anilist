@@ -165,7 +165,7 @@ class _NoTrailerSheet extends StatelessWidget {
                 SizedBox(
                   width: 96,
                   height: 56,
-                  child: NetImage(anime.backdrop, radius: 10),
+                  child: NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback, radius: 10),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

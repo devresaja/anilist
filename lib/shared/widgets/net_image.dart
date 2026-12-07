@@ -1,10 +1,12 @@
 import 'package:anilist/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Network image with a calm placeholder and a graceful failure state.
+/// Network image with a calm placeholder, an optional fallback URL and a
+/// graceful failure state.
 ///
-/// Catalogue art comes from the MAL CDN, which occasionally rate-limits or
-/// returns a 404 for older entries, so failures must never break a layout.
+/// Catalogue art comes from the MAL CDN and YouTube thumbnails; both can 404
+/// (for example `maxresdefault.jpg` only exists for HD trailers), so a card
+/// must never render a broken image.
 class NetImage extends StatelessWidget {
   const NetImage(
     this.url, {
@@ -13,9 +15,11 @@ class NetImage extends StatelessWidget {
     this.radius = 0,
     this.width,
     this.height,
+    this.fallbackUrl,
   });
 
   final String url;
+  final String? fallbackUrl;
   final BoxFit fit;
   final double radius;
   final double? width;
@@ -23,23 +27,32 @@ class NetImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = url.isEmpty
-        ? const _ImageFallback()
-        : Image.network(
-            url,
-            width: width,
-            height: height,
-            fit: fit,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => const _ImageFallback(),
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-              return const _ImagePlaceholder();
-            },
-          );
-
+    final child = _buildImage(url, isFallback: false);
     if (radius <= 0) return child;
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: child);
+  }
+
+  Widget _buildImage(String source, {required bool isFallback}) {
+    if (source.isEmpty) return const _ImageFallback();
+
+    return Image.network(
+      source,
+      width: width,
+      height: height,
+      fit: fit,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) {
+        final next = isFallback ? null : fallbackUrl;
+        if (next != null && next.isNotEmpty) {
+          return _buildImage(next, isFallback: true);
+        }
+        return const _ImageFallback();
+      },
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return const _ImagePlaceholder();
+      },
+    );
   }
 }
 

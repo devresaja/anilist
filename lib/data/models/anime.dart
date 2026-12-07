@@ -111,6 +111,22 @@ class Anime {
       ? trailer!.imageUrl!
       : cover;
 
+  /// YouTube only serves `maxresdefault.jpg` for HD trailers; the hq variant
+  /// always exists for a valid id, so it is the safety net for the hero art.
+  String? get backdropFallback {
+    final id = trailer?.youtubeId;
+    if (id == null || id.isEmpty) return null;
+    return 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+  }
+
+  String get membersLabel {
+    final total = members;
+    if (total == null || total <= 0) return '—';
+    if (total >= 1000000) return '${(total / 1000000).toStringAsFixed(1)}M';
+    if (total >= 1000) return '${(total / 1000).round()}k';
+    return '$total';
+  }
+
   bool get isAiring => (status ?? '').toLowerCase().contains('airing');
 
   String get metaLine {

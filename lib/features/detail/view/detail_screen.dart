@@ -199,9 +199,7 @@ class _DetailViewState extends State<_DetailView> {
                             Expanded(
                               child: _Fact(
                                 label: 'Member',
-                                value: bundle.anime.members == null
-                                    ? '—'
-                                    : '${(bundle.anime.members! / 1000).round()}k',
+                                value: bundle.anime.membersLabel,
                               ),
                             ),
                           ],
@@ -293,7 +291,7 @@ class _Hero extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        NetImage(anime.backdrop, fit: BoxFit.cover),
+        NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback, fit: BoxFit.cover),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -452,7 +450,7 @@ class _EpisodeRow extends StatelessWidget {
           SizedBox(
             width: 74,
             height: 46,
-            child: NetImage(anime.backdrop, radius: 9),
+            child: NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback, radius: 9),
           ),
           const SizedBox(width: 11),
           Expanded(

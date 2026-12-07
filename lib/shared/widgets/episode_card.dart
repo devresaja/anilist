@@ -42,7 +42,7 @@ class EpisodeCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  NetImage(anime.backdrop),
+                  NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback),
                   Positioned(
                     left: 8,
                     top: 8,

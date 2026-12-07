@@ -61,13 +61,17 @@ class AnimeRepository {
     return PagedAnime.fromJson(json);
   }
 
+  /// Genre chips and filters are shown in a SFW app, so the explicit
+  /// classifications are dropped here too (matching the `sfw` query flag).
+  static const _explicitGenres = {'Hentai', 'Erotica'};
+
   Future<List<Genre>> genres() async {
     final json = await _api.genres();
     final data = (json['data'] as List?) ?? const [];
     return data
         .whereType<Map<String, dynamic>>()
         .map(Genre.fromJson)
-        .where((g) => g.name.isNotEmpty)
+        .where((g) => g.name.isNotEmpty && !_explicitGenres.contains(g.name))
         .toList(growable: false);
   }
 

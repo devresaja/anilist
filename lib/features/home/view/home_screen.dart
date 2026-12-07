@@ -251,7 +251,7 @@ class _HeroSlide extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NetImage(anime.backdrop, fit: BoxFit.cover),
+          NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback, fit: BoxFit.cover),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
