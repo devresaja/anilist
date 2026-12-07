@@ -1,7 +1,14 @@
+import 'package:anilist/core/router/app_router.dart';
 import 'package:anilist/core/theme/app_theme.dart';
+import 'package:anilist/data/repositories/anime_repository.dart';
+import 'package:anilist/features/genre/viewmodel/genre_viewmodel.dart';
+import 'package:anilist/shared/widgets/app_chip.dart';
+import 'package:anilist/shared/widgets/poster_card.dart';
+import 'package:anilist/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-/// Placeholder — replaced by the genre results implementation.
 class GenreScreen extends StatelessWidget {
   const GenreScreen({
     super.key,
@@ -14,13 +21,307 @@ class GenreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (ctx) =>
+          GenreViewModel(ctx.read<AnimeRepository>(), genreId)..load(),
+      child: _GenreView(genreName: genreName),
+    );
+  }
+}
+
+/// Sort options exposed as chips; each value is a valid API `orderBy`.
+const _sorts = <({String orderBy, String label, String caption})>[
+  (orderBy: 'members', label: 'Popularitas', caption: 'popularitas'),
+  (orderBy: 'score', label: 'Skor', caption: 'skor'),
+  (orderBy: 'start_date', label: 'Terbaru', caption: 'terbaru'),
+];
+
+/// Tile ratio: PosterCard needs its 1.42 art block plus a title line, so the
+/// grid cell is slightly taller than the raw poster ratio.
+const _tileAspect = 171 / 266;
+const _gridSpacing = 11.0;
+const _hPad = 20.0;
+
+class _GenreView extends StatefulWidget {
+  const _GenreView({required this.genreName});
+
+  final String genreName;
+
+  @override
+  State<_GenreView> createState() => _GenreViewState();
+}
+
+class _GenreViewState extends State<_GenreView> {
+  final _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onScroll);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_controller.hasClients) return;
+    if (_controller.position.extentAfter < 300) {
+      context.read<GenreViewModel>().loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<GenreViewModel>();
+    final caption = _sorts
+        .firstWhere(
+          (sort) => sort.orderBy == vm.sort,
+          orElse: () => _sorts.first,
+        )
+        .caption;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
-        child: Center(
-          child: Text(genreName, style: const TextStyle(color: AppColors.ink)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Row(
+                children: [
+                  _CircleBackButton(onTap: () => context.pop()),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.genreName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            height: 1.2,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.4,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${_formatCount(vm.total)} judul · urut $caption',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 32,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: _hPad),
+                itemCount: _sorts.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final sort = _sorts[index];
+                  return AppChip(
+                    sort.label,
+                    active: vm.sort == sort.orderBy,
+                    onTap: () =>
+                        context.read<GenreViewModel>().setSort(sort.orderBy),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _Results(vm: vm, controller: _controller),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _Results extends StatelessWidget {
+  const _Results({required this.vm, required this.controller});
+
+  final GenreViewModel vm;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (vm.loading && vm.items.isEmpty) {
+      return const _SkeletonGrid();
+    }
+
+    if (vm.error != null && vm.items.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          child: StateViews.error(
+            vm.error!,
+            onRetry: () => context.read<GenreViewModel>().load(),
+          ),
+        ),
+      );
+    }
+
+    if (vm.items.isEmpty) {
+      return Center(
+        child: StateViews.empty(
+          'Belum ada judul di genre ini',
+          icon: Icons.movie_filter_outlined,
+        ),
+      );
+    }
+
+    final width =
+        (MediaQuery.sizeOf(context).width - _hPad * 2 - _gridSpacing) / 2;
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: _hPad),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: _gridSpacing,
+              mainAxisSpacing: 14,
+              childAspectRatio: _tileAspect,
+            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final anime = vm.items[index];
+              return PosterCard(
+                anime,
+                width: width,
+                showMeta: false,
+                onTap: () => context.push(AppRoutes.anime(anime.id)),
+              );
+            }, childCount: vm.items.length),
+          ),
+        ),
+        if (vm.loadingMore)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 110)),
+      ],
+    );
+  }
+}
+
+class _CircleBackButton extends StatelessWidget {
+  const _CircleBackButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0B0C0D),
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Icon(
+          Icons.arrow_back_rounded,
+          size: 18,
+          color: AppColors.ink,
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonGrid extends StatelessWidget {
+  const _SkeletonGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(_hPad, 0, _hPad, 24),
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 6,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: _gridSpacing,
+        mainAxisSpacing: 14,
+        childAspectRatio: _tileAspect,
+      ),
+      itemBuilder: (_, __) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: StateViews.imageSkeleton()),
+          const SizedBox(height: 8),
+          const _SkeletonBar(width: 92),
+          const SizedBox(height: 5),
+          const _SkeletonBar(width: 56),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 8,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+  }
+}
+
+/// 1240 -> "1.240" so counts read like Indonesian copy.
+String _formatCount(int value) {
+  final digits = value.toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('.');
+    buffer.write(digits[i]);
+  }
+  return buffer.toString();
 }
