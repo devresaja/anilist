@@ -10,7 +10,10 @@ const EnvType _envType = _flavor == 'prod' ? EnvType.prod : EnvType.dev;
 abstract class Env {
   static const bool obfuscate = true;
 
-  static String get url => 'https://api.jikan.moe/v4';
+  /// Tenrai catalogue API — Jikan v4 compatible, no auth, no user data.
+  static const String apiBaseUrl = 'https://api.tenrai.org/v1';
+
+  static String get url => apiBaseUrl;
 
   static String get firebaseAndroidApiKey {
     switch (_envType) {
