@@ -6,19 +6,18 @@ class TenraiApi {
 
   final ApiClientLike _client;
 
+  /// `/top/anime` already returns the ranking order; sending order_by/sort
+  /// flips it (desc returns the lowest scored titles on this API).
   Future<Map<String, dynamic>> topAnime({
     int page = 1,
     int limit = 20,
     String? type,
-    String orderBy = 'score',
   }) =>
       _client.get('/top/anime', query: {
         'page': page,
         'limit': limit,
         'sfw': true,
         'type': ?type,
-        'order_by': orderBy,
-        'sort': 'desc',
       });
 
   Future<Map<String, dynamic>> seasonNow({int limit = 20, int page = 1}) =>
