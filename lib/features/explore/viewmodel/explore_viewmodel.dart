@@ -15,18 +15,17 @@ class ExploreViewModel extends ChangeNotifier {
   String? _error;
   List<Genre> _genres = const [];
   List<Anime> _airing = const [];
+  int _catalogueTotal = 0;
 
   bool get loading => _loading;
   String? get error => _error;
   List<Genre> get genres => _genres;
   List<Anime> get airing => _airing;
 
-  /// Head count shown under the title: the sum of every genre's catalogue,
-  /// which is the closest thing the API gives us to a library size.
-  int get titlesCount {
-    final sum = _genres.fold<int>(0, (total, genre) => total + genre.count);
-    return sum > 0 ? sum : _airing.length;
-  }
+  /// Real catalogue size from the API pagination, not a sum of genre counts
+  /// (a title belongs to several genres, so that sum over-counts badly).
+  int get catalogueTotal =>
+      _catalogueTotal > 0 ? _catalogueTotal : _airing.length;
 
   /// Airing shows that carry usable art for the episode rail.
   List<Anime> get episodes => _airing.take(10).toList(growable: false);
@@ -39,9 +38,11 @@ class ExploreViewModel extends ChangeNotifier {
       final results = await Future.wait<Object>([
         _repository.genres(),
         _repository.seasonNow(limit: 18),
+        _repository.search(limit: 1),
       ]);
       _genres = results[0] as List<Genre>;
       _airing = results[1] as List<Anime>;
+      _catalogueTotal = (results[2] as PagedAnime).pagination.total;
       _error = null;
     } catch (e) {
       _error = e.toString();

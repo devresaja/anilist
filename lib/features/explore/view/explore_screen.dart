@@ -69,7 +69,12 @@ class _ExploreView extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              MediaQuery.paddingOf(context).top + 10,
+              20,
+              0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,7 +90,7 @@ class _ExploreView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatCount(vm.titlesCount)} judul tayang musim ini',
+                  '${_formatCount(vm.catalogueTotal)} judul di katalog · ${vm.genres.length} genre',
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -232,7 +237,7 @@ class _GenreTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            NetImage(art?.backdrop ?? ''),
+            NetImage(art?.cover ?? ''),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
