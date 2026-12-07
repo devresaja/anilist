@@ -1,5 +1,6 @@
 import 'package:anilist/core/env/env.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, {this.statusCode});
@@ -49,6 +50,9 @@ class ApiClient implements ApiClientLike {
       if (data is Map<String, dynamic>) return data;
       throw ApiException('Unexpected response shape from $path');
     } on DioException catch (e) {
+      debugPrint(
+        '[api] ${e.type.name} ${e.requestOptions.uri} status=${e.response?.statusCode} msg=${e.message}',
+      );
       if (e.response?.statusCode == 429 && retryOnRateLimit) {
         final wait = _retryAfter(e.response) ?? const Duration(seconds: 2);
         await Future<void>.delayed(wait);

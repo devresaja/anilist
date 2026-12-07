@@ -31,7 +31,7 @@ class AnimeRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final cardHeight = cardWidth * 1.42 + (showMeta ? 32 : 16);
+    final cardHeight = cardWidth * 1.42 + (showMeta ? 48 : 32);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

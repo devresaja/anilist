@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 /// Drives the Explore landing page: the genre directory plus the season's
 /// currently airing catalogue used for tile art and the episode rail.
 class ExploreViewModel extends ChangeNotifier {
+  bool _disposed = false;
+
   ExploreViewModel(this._repository);
 
   final AnimeRepository _repository;
@@ -32,7 +34,7 @@ class ExploreViewModel extends ChangeNotifier {
   Future<void> load() async {
     _loading = true;
     _error = null;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       final results = await Future.wait<Object>([
         _repository.genres(),
@@ -45,9 +47,15 @@ class ExploreViewModel extends ChangeNotifier {
       _error = e.toString();
     } finally {
       _loading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
   Future<void> refresh() => load();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

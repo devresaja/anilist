@@ -9,11 +9,18 @@ class DetailViewModel extends ChangeNotifier {
 
   AnimeDetailBundle? _bundle;
   bool _loading = true;
+  bool _disposed = false;
   String? _error;
 
   AnimeDetailBundle? get bundle => _bundle;
   bool get loading => _loading;
   String? get error => _error;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<void> load() async {
     _loading = true;
@@ -26,7 +33,7 @@ class DetailViewModel extends ChangeNotifier {
       _error = e.toString();
     } finally {
       _loading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 }

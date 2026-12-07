@@ -8,6 +8,7 @@ class HomeViewModel extends ChangeNotifier {
   final AnimeRepository _repository;
 
   bool _loading = true;
+  bool _disposed = false;
   String? _error;
   List<Anime> _airing = const [];
   List<Anime> _top = const [];
@@ -25,6 +26,12 @@ class HomeViewModel extends ChangeNotifier {
 
   List<Anime> get becauseYouWatch => _top.skip(4).take(10).toList(growable: false);
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<void> load() async {
     _loading = true;
     _error = null;
@@ -41,7 +48,7 @@ class HomeViewModel extends ChangeNotifier {
       _error = e.toString();
     } finally {
       _loading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 

@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 /// widget needs (the seven-day strip, the label, the per-day lists) is derived
 /// here so the screen stays free of date maths.
 class ScheduleViewModel extends ChangeNotifier {
+  bool _disposed = false;
+
   ScheduleViewModel(this._repository) : _today = _dateOnly(DateTime.now());
 
   final AnimeRepository _repository;
@@ -86,7 +88,7 @@ class ScheduleViewModel extends ChangeNotifier {
   Future<void> load() async {
     _loading = true;
     _error = null;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       final entries = await _repository.schedule();
       _raw = entries;
@@ -96,7 +98,7 @@ class ScheduleViewModel extends ChangeNotifier {
       _error = e.toString();
     } finally {
       _loading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
@@ -104,7 +106,7 @@ class ScheduleViewModel extends ChangeNotifier {
     final next = index.clamp(0, 6);
     if (next == _selectedDayIndex) return;
     _selectedDayIndex = next;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   static DateTime _dateOnly(DateTime value) =>
@@ -182,5 +184,11 @@ class ScheduleViewModel extends ChangeNotifier {
   static int _jstNowMinutes() {
     final now = DateTime.now().toUtc().add(const Duration(hours: 9));
     return now.hour * 60 + now.minute;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

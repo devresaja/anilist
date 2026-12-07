@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 /// results come from `search(genres: [genreId], orderBy: …)`, which keeps the
 /// sort switch honest and supports the same pagination shape.
 class GenreViewModel extends ChangeNotifier {
+  bool _disposed = false;
+
   GenreViewModel(this._repository, this.genreId);
 
   final AnimeRepository _repository;
@@ -39,7 +41,7 @@ class GenreViewModel extends ChangeNotifier {
     _loading = true;
     _loadingMore = false;
     _error = null;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
 
     try {
       final paged = await _repository.search(
@@ -62,7 +64,7 @@ class GenreViewModel extends ChangeNotifier {
     } finally {
       if (token == _requestToken) {
         _loading = false;
-        notifyListeners();
+        if (!_disposed) notifyListeners();
       }
     }
   }
@@ -71,7 +73,7 @@ class GenreViewModel extends ChangeNotifier {
     if (_loading || _loadingMore || !_hasNext) return;
     final token = _requestToken;
     _loadingMore = true;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
 
     try {
       final nextPage = _page + 1;
@@ -91,7 +93,7 @@ class GenreViewModel extends ChangeNotifier {
     } finally {
       if (token == _requestToken) {
         _loadingMore = false;
-        notifyListeners();
+        if (!_disposed) notifyListeners();
       }
     }
   }
@@ -104,5 +106,11 @@ class GenreViewModel extends ChangeNotifier {
     _page = 1;
     _total = 0;
     load();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
