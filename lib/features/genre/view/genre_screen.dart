@@ -5,7 +5,7 @@ import 'package:anilist/features/genre/viewmodel/genre_viewmodel.dart';
 import 'package:anilist/shared/widgets/app_chip.dart';
 import 'package:anilist/shared/widgets/poster_card.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -136,7 +136,7 @@ class _GenreViewState extends State<_GenreView> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: _hPad),
                 itemCount: _sorts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final sort = _sorts[index];
                   return AppChip(
@@ -283,7 +283,7 @@ class _SkeletonGrid extends StatelessWidget {
         mainAxisSpacing: 14,
         childAspectRatio: _tileAspect,
       ),
-      itemBuilder: (_, __) => Column(
+      itemBuilder: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: StateViews.imageSkeleton()),

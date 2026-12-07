@@ -1,7 +1,7 @@
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/shared/widgets/poster_card.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Horizontal poster rail with a deliberate right-edge peek.
 class AnimeRail extends StatelessWidget {
@@ -48,7 +48,7 @@ class AnimeRail extends StatelessWidget {
             padding: padding,
             itemCount: items.length,
             clipBehavior: Clip.none,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) => PosterCard(
               items[index],
               width: cardWidth,

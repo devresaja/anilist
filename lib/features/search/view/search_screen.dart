@@ -12,7 +12,7 @@ import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -408,7 +408,7 @@ class _SearchViewState extends State<_SearchView> {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           sliver: SliverList.separated(
             itemCount: vm.results.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 6),
+            separatorBuilder: (_, _) => const SizedBox(height: 6),
             itemBuilder: (context, index) =>
                 _ResultRow(anime: vm.results[index]),
           ),

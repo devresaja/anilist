@@ -1,5 +1,5 @@
 import 'package:anilist/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Loading, empty and error blocks shared by every feature so retries and copy
 /// stay consistent (and so a failed request never leaves a blank screen).
@@ -112,8 +112,8 @@ class StateViews {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           physics: const NeverScrollableScrollPhysics(),
           itemCount: count,
-          separatorBuilder: (_, __) => SizedBox(width: spacing),
-          itemBuilder: (_, __) => Container(
+          separatorBuilder: (_, _) => SizedBox(width: spacing),
+          itemBuilder: (_, _) => Container(
             width: width,
             decoration: BoxDecoration(
               color: AppColors.surfaceAlt,

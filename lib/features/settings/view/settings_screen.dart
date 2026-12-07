@@ -2,7 +2,7 @@ import 'package:anilist/core/config/app_info.dart';
 import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/shared/utils/links.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Guest-mode settings. Nothing here is stored: there is no account and no
 /// preference file, so the screen says that plainly instead of pretending.

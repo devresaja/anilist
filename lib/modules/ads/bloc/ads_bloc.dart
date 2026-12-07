@@ -14,7 +14,8 @@ class AdsBloc extends Bloc<AdsEvent, AdsState> {
     on<ShowRewardedAdEvent>(_showRewardedAd);
   }
 
-  _showRewardedAd(ShowRewardedAdEvent event, Emitter<AdsState> emit) async {
+  Future<void> _showRewardedAd(
+      ShowRewardedAdEvent event, Emitter<AdsState> emit) async {
     emit(ShowRewardedAdLoadingState());
     try {
       // If Unity Ads is not initialized, emit loaded state then return

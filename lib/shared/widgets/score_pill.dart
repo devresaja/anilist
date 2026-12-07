@@ -1,5 +1,5 @@
 import 'package:anilist/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScorePill extends StatelessWidget {
   const ScorePill(

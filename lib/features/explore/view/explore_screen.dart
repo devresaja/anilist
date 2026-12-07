@@ -8,7 +8,7 @@ import 'package:anilist/shared/widgets/episode_card.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -310,7 +310,7 @@ class _MoodRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: _moods.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final label = _moods.keys.elementAt(index);
           final genre = _matchGenre(genres, _moods[label]!);
@@ -339,7 +339,7 @@ class _EpisodeRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.only(left: 20, right: 8),
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final anime = items[index];
           return EpisodeCard(

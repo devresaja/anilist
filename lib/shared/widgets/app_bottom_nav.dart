@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:anilist/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NavDestination {
   const NavDestination(this.label, this.icon, this.activeIcon);

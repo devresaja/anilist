@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
 class UnityBannerAdWidget extends StatelessWidget {

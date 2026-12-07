@@ -2,7 +2,7 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The core catalogue tile: 2:3 art, optional rank, score pill, title block.
 class PosterCard extends StatelessWidget {

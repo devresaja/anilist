@@ -16,7 +16,7 @@ class TenraiApi {
         'page': page,
         'limit': limit,
         'sfw': true,
-        if (type != null) 'type': type,
+        'type': ?type,
         'order_by': orderBy,
         'sort': 'desc',
       });
@@ -56,11 +56,11 @@ class TenraiApi {
         'sfw': true,
         'order_by': orderBy,
         'sort': 'desc',
-        if (type != null) 'type': type,
-        if (status != null) 'status': status,
+        'type': ?type,
+        'status': ?status,
         if (genres != null && genres.isNotEmpty) 'genres': genres.join(','),
-        if (year != null) 'year': year,
-        if (minScore != null) 'min_score': minScore,
+        'year': ?year,
+        'min_score': ?minScore,
       });
 
   Future<Map<String, dynamic>> byGenre(int genreId, {int page = 1, int limit = 24}) =>
@@ -78,7 +78,7 @@ class TenraiApi {
   Future<Map<String, dynamic>> schedule({String? day}) =>
       _client.get('/schedules', query: {
         'sfw': true,
-        if (day != null) 'day': day,
+        'day': ?day,
       });
 
   Future<Map<String, dynamic>> randomAnime() => _client.get('/random/anime');

@@ -7,7 +7,7 @@ import 'package:anilist/features/schedule/view/schedule_screen.dart';
 import 'package:anilist/features/search/view/search_screen.dart';
 import 'package:anilist/features/settings/view/settings_screen.dart';
 import 'package:anilist/shared/widgets/app_bottom_nav.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRoutes {

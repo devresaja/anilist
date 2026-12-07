@@ -3,7 +3,7 @@ import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/search/model/search_filters.dart';
 import 'package:anilist/shared/widgets/app_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Bottom sheet with the catalogue filters (type, status, year, score, genre).

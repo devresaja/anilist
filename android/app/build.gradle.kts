@@ -40,10 +40,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
-    
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
 
     defaultConfig {
         applicationId = "com.anilist.android"
@@ -71,6 +67,10 @@ android {
         }
         getByName("profile") {}
         getByName("debug") {}
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     flavorDimensions += "flavor-type"
@@ -117,6 +117,12 @@ androidComponents {
 
 flutter {
     source = "../.."
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
 
 dependencies {

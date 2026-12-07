@@ -2,7 +2,7 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/shared/utils/links.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The only playback this app offers is the official trailer, which opens on
 /// YouTube. The sheet states that plainly so nothing looks like an episode

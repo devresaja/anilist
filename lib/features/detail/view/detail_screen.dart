@@ -8,7 +8,7 @@ import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
 import 'package:anilist/shared/widgets/trailer_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

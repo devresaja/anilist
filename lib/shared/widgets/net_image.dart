@@ -1,5 +1,5 @@
 import 'package:anilist/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Network image with a calm placeholder and a graceful failure state.
 ///
@@ -31,7 +31,7 @@ class NetImage extends StatelessWidget {
             height: height,
             fit: fit,
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => const _ImageFallback(),
+            errorBuilder: (_, _, _) => const _ImageFallback(),
             loadingBuilder: (context, child, progress) {
               if (progress == null) return child;
               return const _ImagePlaceholder();
