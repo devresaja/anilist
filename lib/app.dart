@@ -31,7 +31,10 @@ class _AnilistAppState extends State<AnilistApp> {
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.dark,
         routerConfig: _router,
-        localizationsDelegates: context.localizationDelegates,
+        localizationsDelegates: [
+          ...context.localizationDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         builder: (context, child) => MediaQuery(
