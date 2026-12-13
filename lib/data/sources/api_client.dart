@@ -1,5 +1,6 @@
 import 'package:anilist/core/env/env.dart';
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiException implements Exception {
@@ -26,15 +27,16 @@ abstract class ApiClientLike {
 /// when the public rate limit (4 rps / 120 rpm per IP) is exceeded.
 class ApiClient implements ApiClientLike {
   ApiClient({Dio? dio, String? baseUrl})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: baseUrl ?? Env.apiBaseUrl,
-                connectTimeout: const Duration(seconds: 12),
-                receiveTimeout: const Duration(seconds: 20),
-                headers: const {'Accept': 'application/json'},
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl ?? Env.apiBaseUrl,
+              connectTimeout: const Duration(seconds: 12),
+              receiveTimeout: const Duration(seconds: 20),
+              headers: const {'Accept': 'application/json'},
+            ),
+          );
 
   final Dio _dio;
 
@@ -79,29 +81,22 @@ class ApiClient implements ApiClientLike {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
-        return ApiException(
-          'Koneksi ke katalog terlalu lama. Coba lagi.',
-          statusCode: status,
-        );
+        return ApiException('api_timeout'.tr(), statusCode: status);
       case DioExceptionType.connectionError:
-        return ApiException(
-          'Tidak bisa menghubungi katalog. Cek koneksi kamu.',
-          statusCode: status,
-        );
+        return ApiException('api_connection'.tr(), statusCode: status);
       default:
         break;
     }
     if (status == 429) {
-      return ApiException(
-        'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
-        statusCode: 429,
-      );
+      return ApiException('api_rate_limited'.tr(), statusCode: 429);
     }
     if (status == 404) {
-      return ApiException('Judul ini tidak ada di katalog.', statusCode: 404);
+      return ApiException('api_not_found'.tr(), statusCode: 404);
     }
     return ApiException(
-      'Gagal memuat data${status != null ? ' ($status)' : ''}.',
+      status != null
+          ? 'api_generic'.tr(namedArgs: {'status': '$status'})
+          : 'api_generic_no_status'.tr(),
       statusCode: status,
     );
   }

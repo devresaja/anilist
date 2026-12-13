@@ -40,7 +40,8 @@ class AnimeTrailer {
     return AnimeTrailer(
       youtubeId: json['youtube_id'] as String?,
       url: json['url'] as String?,
-      imageUrl: images?['maximum_image_url'] as String? ??
+      imageUrl:
+          images?['maximum_image_url'] as String? ??
           images?['large_image_url'] as String?,
     );
   }
@@ -55,10 +56,12 @@ class AnimeTag {
     if (json is! List) return const [];
     return json
         .whereType<Map>()
-        .map((e) => AnimeTag(
-              id: (e['mal_id'] as num?)?.toInt() ?? 0,
-              name: e['name'] as String? ?? '',
-            ))
+        .map(
+          (e) => AnimeTag(
+            id: (e['mal_id'] as num?)?.toInt() ?? 0,
+            name: e['name'] as String? ?? '',
+          ),
+        )
         .where((e) => e.name.isNotEmpty)
         .toList();
   }
@@ -84,6 +87,13 @@ class Anime {
     this.trailer,
     this.genres = const [],
     this.studios = const [],
+    this.source,
+    this.rating,
+    this.airedRange,
+    this.broadcast,
+    this.favorites,
+    this.scoredBy,
+    this.popularity,
   });
 
   final int id;
@@ -105,11 +115,19 @@ class Anime {
   final List<AnimeTag> genres;
   final List<AnimeTag> studios;
 
+  /// Extra catalogue metadata from `/anime/{id}/full` used by the detail page.
+  final String? source;
+  final String? rating;
+  final String? airedRange;
+  final String? broadcast;
+  final int? favorites;
+  final int? scoredBy;
+  final int? popularity;
+
   String get cover => image?.large ?? image?.small ?? '';
   String get thumb => image?.small ?? image?.large ?? '';
-  String get backdrop => (trailer?.imageUrl ?? '').isNotEmpty
-      ? trailer!.imageUrl!
-      : cover;
+  String get backdrop =>
+      (trailer?.imageUrl ?? '').isNotEmpty ? trailer!.imageUrl! : cover;
 
   /// YouTube only serves `maxresdefault.jpg` for HD trailers; the hq variant
   /// always exists for a valid id, so it is the safety net for the hero art.
@@ -138,8 +156,7 @@ class Anime {
     return parts.join(' · ');
   }
 
-  String get episodeLabel =>
-      episodes == null ? 'Ongoing' : '${episodes!} ep';
+  String get episodeLabel => episodes == null ? 'Ongoing' : '${episodes!} ep';
 
   factory Anime.fromJson(Map<String, dynamic> json) {
     return Anime(
@@ -161,6 +178,17 @@ class Anime {
       trailer: AnimeTrailer.fromJson(json['trailer'] as Map<String, dynamic>?),
       genres: AnimeTag.listFrom(json['genres']),
       studios: AnimeTag.listFrom(json['studios']),
+      source: (json['source'] as String?)?.trim(),
+      rating: (json['rating'] as String?)?.trim(),
+      airedRange:
+          ((json['aired'] as Map<String, dynamic>?)?['string'] as String?)
+              ?.trim(),
+      broadcast:
+          ((json['broadcast'] as Map<String, dynamic>?)?['string'] as String?)
+              ?.trim(),
+      favorites: (json['favorites'] as num?)?.toInt(),
+      scoredBy: (json['scored_by'] as num?)?.toInt(),
+      popularity: (json['popularity'] as num?)?.toInt(),
     );
   }
 }
@@ -179,13 +207,81 @@ class AnimeEpisode {
   final bool filler;
 
   factory AnimeEpisode.fromJson(Map<String, dynamic> json) => AnimeEpisode(
-        number: (json['mal_id'] as num?)?.toInt() ?? 0,
-        title: (json['title'] as String?)?.trim().isNotEmpty == true
-            ? json['title'] as String
-            : 'Episode ${json['mal_id']}',
-        aired: json['aired'] as String?,
-        filler: json['filler'] as bool? ?? false,
-      );
+    number: (json['mal_id'] as num?)?.toInt() ?? 0,
+    title: (json['title'] as String?)?.trim().isNotEmpty == true
+        ? json['title'] as String
+        : 'Episode ${json['mal_id']}',
+    aired: json['aired'] as String?,
+    filler: json['filler'] as bool? ?? false,
+  );
+}
+
+/// A single episode as returned by `/anime/{id}/episodes/{episode}`.
+///
+/// Richer than the list row: it also carries a synopsis, an artwork still,
+/// a runtime (seconds) and a per-episode score.
+class AnimeEpisodeDetail {
+  const AnimeEpisodeDetail({
+    required this.number,
+    required this.title,
+    this.titleJapanese,
+    this.titleRomanji,
+    this.synopsis,
+    this.aired,
+    this.durationSeconds,
+    this.score,
+    this.filler = false,
+    this.recap = false,
+    this.imageUrl,
+    this.url,
+  });
+
+  final int number;
+  final String title;
+  final String? titleJapanese;
+  final String? titleRomanji;
+  final String? synopsis;
+  final String? aired;
+  final int? durationSeconds;
+  final double? score;
+  final bool filler;
+  final bool recap;
+  final String? imageUrl;
+  final String? url;
+
+  /// `1477` -> `24m`. Anything shorter than a minute is rounded up.
+  String? get durationLabel {
+    final seconds = durationSeconds;
+    if (seconds == null || seconds <= 0) return null;
+    final minutes = (seconds / 60).round();
+    return minutes < 1 ? '<1m' : '${minutes}m';
+  }
+
+  factory AnimeEpisodeDetail.fromJson(Map<String, dynamic> json) {
+    final images = json['images'] as Map<String, dynamic>?;
+    final jpg = images?['jpg'] as Map<String, dynamic>?;
+    final webp = images?['webp'] as Map<String, dynamic>?;
+    final image = (jpg?['image_url'] as String?)?.isNotEmpty == true
+        ? jpg!['image_url'] as String?
+        : webp?['image_url'] as String?;
+
+    return AnimeEpisodeDetail(
+      number: (json['mal_id'] as num?)?.toInt() ?? 0,
+      title: (json['title'] as String?)?.trim().isNotEmpty == true
+          ? (json['title'] as String).trim()
+          : 'Episode ${json['mal_id']}',
+      titleJapanese: (json['title_japanese'] as String?)?.trim(),
+      titleRomanji: (json['title_romanji'] as String?)?.trim(),
+      synopsis: (json['synopsis'] as String?)?.trim(),
+      aired: json['aired'] as String?,
+      durationSeconds: (json['duration'] as num?)?.toInt(),
+      score: (json['score'] as num?)?.toDouble(),
+      filler: json['filler'] as bool? ?? false,
+      recap: json['recap'] as bool? ?? false,
+      imageUrl: image,
+      url: json['url'] as String?,
+    );
+  }
 }
 
 class StreamLink {
@@ -194,9 +290,9 @@ class StreamLink {
   final String url;
 
   factory StreamLink.fromJson(Map<String, dynamic> json) => StreamLink(
-        name: json['name'] as String? ?? 'Official',
-        url: json['url'] as String? ?? '',
-      );
+    name: json['name'] as String? ?? 'Official',
+    url: json['url'] as String? ?? '',
+  );
 }
 
 class Pagination {
@@ -225,7 +321,10 @@ class Pagination {
 }
 
 class PagedAnime {
-  const PagedAnime({this.items = const [], this.pagination = const Pagination()});
+  const PagedAnime({
+    this.items = const [],
+    this.pagination = const Pagination(),
+  });
   final List<Anime> items;
   final Pagination pagination;
 
@@ -236,7 +335,9 @@ class PagedAnime {
           .whereType<Map<String, dynamic>>()
           .map(Anime.fromJson)
           .toList(growable: false),
-      pagination: Pagination.fromJson(json['pagination'] as Map<String, dynamic>?),
+      pagination: Pagination.fromJson(
+        json['pagination'] as Map<String, dynamic>?,
+      ),
     );
   }
 }
@@ -248,19 +349,14 @@ class Genre {
   final int count;
 
   factory Genre.fromJson(Map<String, dynamic> json) => Genre(
-        id: (json['mal_id'] as num?)?.toInt() ?? 0,
-        name: json['name'] as String? ?? '',
-        count: (json['count'] as num?)?.toInt() ?? 0,
-      );
+    id: (json['mal_id'] as num?)?.toInt() ?? 0,
+    name: json['name'] as String? ?? '',
+    count: (json['count'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class ScheduleEntry {
-  const ScheduleEntry({
-    required this.anime,
-    this.time,
-    this.day,
-    this.episode,
-  });
+  const ScheduleEntry({required this.anime, this.time, this.day, this.episode});
 
   final Anime anime;
   final String? time;

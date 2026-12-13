@@ -1,6 +1,7 @@
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/shared/widgets/poster_card.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Horizontal poster rail with a deliberate right-edge peek.
@@ -12,7 +13,7 @@ class AnimeRail extends StatelessWidget {
     this.cardWidth = 112,
     this.showRank = false,
     this.showMeta = true,
-    this.actionLabel = 'Lihat semua',
+    this.actionLabel,
     this.onAction,
     this.onTapItem,
     this.padding = const EdgeInsets.only(left: 20, right: 8),
@@ -38,7 +39,13 @@ class AnimeRail extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: SectionHeader(title, action: actionLabel, onAction: onAction),
+          child: SectionHeader(
+            title,
+            action: onAction == null
+                ? null
+                : (actionLabel ?? context.tr('action_see_all')),
+            onAction: onAction,
+          ),
         ),
         const SizedBox(height: 10),
         SizedBox(

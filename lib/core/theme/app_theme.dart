@@ -42,6 +42,21 @@ class AppSpacing {
   static const xxl = 32.0;
 }
 
+class AppLayout {
+  AppLayout._();
+
+  /// Height of the floating pill in `AppBottomNav` and the minimum gap below
+  /// it, so sheets and content can clear it exactly.
+  static const bottomNavHeight = 68.0;
+  static const bottomNavMinGap = 10.0;
+
+  static double bottomNavInset(BuildContext context) {
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    return bottomNavHeight +
+        (safeBottom > bottomNavMinGap ? safeBottom : bottomNavMinGap);
+  }
+}
+
 class AppTheme {
   AppTheme._();
 
@@ -124,7 +139,10 @@ class AppTheme {
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
           borderSide: const BorderSide(color: AppColors.border),

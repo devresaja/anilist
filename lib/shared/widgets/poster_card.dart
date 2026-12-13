@@ -47,8 +47,7 @@ class PosterCard extends StatelessWidget {
                     bottom: 0,
                     height: height * 0.5,
                     child: ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(AppRadius.card),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       child: const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -62,18 +61,31 @@ class PosterCard extends StatelessWidget {
                   ),
                   if (rank != null)
                     Positioned(
-                      left: 9,
-                      bottom: 4,
-                      child: Text(
-                        '$rank',
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          height: 1,
-                          shadows: [
-                            Shadow(blurRadius: 8, color: Colors.black54),
-                          ],
+                      left: 6,
+                      bottom: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xD90B0C0D),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: rank! <= 3
+                                ? const Color(0x66FFC857)
+                                : const Color(0x1FFFFFFF),
+                          ),
+                        ),
+                        child: Text(
+                          '#$rank',
+                          style: TextStyle(
+                            fontSize: 10,
+                            height: 1.1,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.2,
+                            color: rank! <= 3 ? AppColors.gold : AppColors.ink,
+                          ),
                         ),
                       ),
                     ),
@@ -98,10 +110,10 @@ class PosterCard extends StatelessWidget {
                 height: 1.25,
               ),
             ),
-            if (showMeta) ...[
+            if (showMeta && _metaLine.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                '${anime.type ?? 'TV'} · ${anime.year ?? '—'} · ${anime.episodeLabel}',
+                _metaLine,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -116,5 +128,17 @@ class PosterCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Only the fields the catalogue actually returned. Recommendation entries
+  /// carry just a title and artwork, so those cards stay title-only instead of
+  /// inventing "TV · — · Ongoing".
+  String get _metaLine {
+    final parts = <String>[
+      if ((anime.type ?? '').trim().isNotEmpty) anime.type!.trim(),
+      if (anime.year != null) '${anime.year}',
+      if (anime.episodes != null) '${anime.episodes} ep',
+    ];
+    return parts.join(' · ');
   }
 }

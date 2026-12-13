@@ -5,6 +5,7 @@ import 'package:anilist/features/genre/viewmodel/genre_viewmodel.dart';
 import 'package:anilist/shared/widgets/app_chip.dart';
 import 'package:anilist/shared/widgets/poster_card.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -30,10 +31,18 @@ class GenreScreen extends StatelessWidget {
 }
 
 /// Sort options exposed as chips; each value is a valid API `orderBy`.
-const _sorts = <({String orderBy, String label, String caption})>[
-  (orderBy: 'members', label: 'Popularitas', caption: 'popularitas'),
-  (orderBy: 'score', label: 'Skor', caption: 'skor'),
-  (orderBy: 'start_date', label: 'Terbaru', caption: 'terbaru'),
+const _sorts = <({String orderBy, String labelKey, String captionKey})>[
+  (
+    orderBy: 'members',
+    labelKey: 'sort_popularity',
+    captionKey: 'sort_caption_popularity',
+  ),
+  (orderBy: 'score', labelKey: 'sort_score', captionKey: 'sort_caption_score'),
+  (
+    orderBy: 'start_date',
+    labelKey: 'sort_newest',
+    captionKey: 'sort_caption_newest',
+  ),
 ];
 
 /// Tile ratio: PosterCard needs its 1.42 art block plus a title line, so the
@@ -82,7 +91,8 @@ class _GenreViewState extends State<_GenreView> {
           (sort) => sort.orderBy == vm.sort,
           orElse: () => _sorts.first,
         )
-        .caption;
+        .captionKey
+        .tr();
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -114,7 +124,13 @@ class _GenreViewState extends State<_GenreView> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${_formatCount(vm.total)} judul · urut $caption',
+                          context.tr(
+                            'genre_count',
+                            namedArgs: {
+                              'count': _formatCount(vm.total),
+                              'sort': caption,
+                            },
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -140,7 +156,7 @@ class _GenreViewState extends State<_GenreView> {
                 itemBuilder: (context, index) {
                   final sort = _sorts[index];
                   return AppChip(
-                    sort.label,
+                    sort.labelKey.tr(),
                     active: vm.sort == sort.orderBy,
                     onTap: () =>
                         context.read<GenreViewModel>().setSort(sort.orderBy),
@@ -185,7 +201,7 @@ class _Results extends StatelessWidget {
     if (vm.items.isEmpty) {
       return Center(
         child: StateViews.empty(
-          'Belum ada judul di genre ini',
+          context.tr('genre_empty'),
           icon: Icons.movie_filter_outlined,
         ),
       );

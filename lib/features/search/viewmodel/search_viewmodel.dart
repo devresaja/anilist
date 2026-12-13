@@ -1,6 +1,7 @@
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/search/model/search_filters.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 
 /// State for the search screen: the debounced text query, the active filter
@@ -86,7 +87,7 @@ class SearchViewModel extends ChangeNotifier {
       _trending = paged.items.take(5).toList(growable: false);
     } catch (_) {
       if (_disposed) return;
-      _discoveryError = 'Tidak bisa memuat judul populer saat ini.';
+      _discoveryError = 'search_discovery_error'.tr();
     } finally {
       if (!_disposed) {
         _trendingLoading = false;

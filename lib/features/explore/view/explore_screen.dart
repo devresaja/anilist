@@ -3,11 +3,13 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/explore/viewmodel/explore_viewmodel.dart';
+import 'package:anilist/shared/utils/weekday.dart';
 import 'package:anilist/shared/widgets/app_chip.dart';
 import 'package:anilist/shared/widgets/episode_card.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -27,12 +29,12 @@ class ExploreScreen extends StatelessWidget {
 /// Decorative moods. Each maps onto a real catalogue genre by name, so a tap
 /// always lands on a genre that actually exists.
 const _moods = <String, List<String>>{
-  'Yang pendek': ['Slice of Life', 'Comedy'],
-  'Bikin nangis': ['Drama', 'Tragedy'],
-  'Comfort watch': ['Slice of Life', 'Comedy'],
-  'Mind games': ['Psychological', 'Mystery', 'Suspense'],
-  'Duel seru': ['Action', 'Adventure'],
-  'Slow burn': ['Romance'],
+  'mood_short': ['Slice of Life', 'Comedy'],
+  'mood_cry': ['Drama', 'Tragedy'],
+  'mood_comfort': ['Slice of Life', 'Comedy'],
+  'mood_mind': ['Psychological', 'Mystery', 'Suspense'],
+  'mood_duel': ['Action', 'Adventure'],
+  'mood_slow': ['Romance'],
 };
 
 /// Tiles shown before the "Semua" shortcut — keeps the landing page scannable.
@@ -46,7 +48,9 @@ class _ExploreView extends StatelessWidget {
     final vm = context.watch<ExploreViewModel>();
 
     if (vm.loading && vm.genres.isEmpty && vm.airing.isEmpty) {
-      return SafeArea(child: StateViews.loading(label: 'Memuat jelajah'));
+      return SafeArea(
+        child: StateViews.loading(label: context.tr('state_loading_explore')),
+      );
     }
 
     if (vm.error != null && vm.genres.isEmpty && vm.airing.isEmpty) {
@@ -78,9 +82,9 @@ class _ExploreView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Explore',
-                  style: TextStyle(
+                Text(
+                  context.tr('explore_title'),
+                  style: const TextStyle(
                     fontSize: 26,
                     height: 1.15,
                     fontWeight: FontWeight.w900,
@@ -90,7 +94,13 @@ class _ExploreView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatCount(vm.catalogueTotal)} judul di katalog · ${vm.genres.length} genre',
+                  context.tr(
+                    'explore_subtitle',
+                    namedArgs: {
+                      'count': _formatCount(vm.catalogueTotal),
+                      'genres': '${vm.genres.length}',
+                    },
+                  ),
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -106,8 +116,8 @@ class _ExploreView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SectionHeader(
-              'Genre',
-              action: 'Semua',
+              context.tr('explore_genre'),
+              action: context.tr('explore_all'),
               onAction: () => context.push(AppRoutes.search),
             ),
           ),
@@ -120,22 +130,22 @@ class _ExploreView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: SectionHeader('Pilih suasana'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SectionHeader(context.tr('explore_moods')),
           ),
           const SizedBox(height: 10),
           _MoodRow(genres: vm.genres),
-          if (vm.episodes.isNotEmpty) ...[
+          if (vm.today.isNotEmpty) ...[
             const SizedBox(height: 20),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: SectionHeader('Tayang hari ini'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SectionHeader(context.tr('explore_today')),
             ),
             const SizedBox(height: 10),
-            _EpisodeRow(items: vm.episodes),
+            _EpisodeRow(items: vm.today),
           ],
-          const SizedBox(height: 110),
+          const SizedBox(height: 134),
         ],
       ),
     );
@@ -162,16 +172,20 @@ class _SearchEntry extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
             border: Border.all(color: AppColors.border),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.search_rounded, size: 18, color: AppColors.muted),
-              SizedBox(width: 10),
+              const Icon(
+                Icons.search_rounded,
+                size: 18,
+                color: AppColors.muted,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Cari anime, studio, genre…',
+                  context.tr('explore_search_hint'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     color: AppColors.dim,
@@ -196,7 +210,7 @@ class _GenreGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (genres.isEmpty) {
       return StateViews.empty(
-        'Genre belum tersedia',
+        context.tr('explore_no_genres'),
         icon: Icons.category_outlined,
       );
     }
@@ -266,7 +280,10 @@ class _GenreTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${_formatCount(genre.count)} judul',
+                    context.tr(
+                      'genre_titles_short',
+                      namedArgs: {'count': _formatCount(genre.count)},
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -320,7 +337,7 @@ class _MoodRow extends StatelessWidget {
           final label = _moods.keys.elementAt(index);
           final genre = _matchGenre(genres, _moods[label]!);
           return AppChip(
-            label,
+            context.tr(label),
             onTap: genre == null
                 ? null
                 : () => context.push(AppRoutes.genre(genre.id, genre.name)),
@@ -334,7 +351,7 @@ class _MoodRow extends StatelessWidget {
 class _EpisodeRow extends StatelessWidget {
   const _EpisodeRow({required this.items});
 
-  final List<Anime> items;
+  final List<ScheduleEntry> items;
 
   @override
   Widget build(BuildContext context) {
@@ -346,11 +363,14 @@ class _EpisodeRow extends StatelessWidget {
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          final anime = items[index];
+          final entry = items[index];
           return EpisodeCard(
-            anime,
-            episode: index + 1,
-            onTap: () => context.push(AppRoutes.anime(anime.id)),
+            entry.anime,
+            badge: scheduleBadge(entry.day, entry.time),
+            subtitle:
+                '${entry.anime.type ?? 'TV'} · '
+                '${entry.anime.episodeLabel} · JST',
+            onTap: () => context.push(AppRoutes.anime(entry.anime.id)),
           );
         },
       ),

@@ -1,5 +1,7 @@
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
+import 'package:anilist/shared/utils/weekday.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 
 /// Weekly broadcast plan grouped by weekday.
@@ -48,20 +50,21 @@ class ScheduleViewModel extends ChangeNotifier {
   /// Distinct shows airing somewhere in the visible week.
   int get weekCount => _raw.map((e) => e.anime.id).toSet().length;
 
-  /// "7–13 Des 2026" (Indonesian short months).
+  /// "7–13 Des 2026" (short months, localized).
   String get weekRangeLabel {
     final days = weekDays;
     final start = days.first;
     final end = days.last;
     if (start.month == end.month) {
-      return '${start.day}–${end.day} ${_monthName(end.month)} ${end.year}';
+      return '${start.day}–${end.day} ${shortMonth(end.month)} ${end.year}';
     }
-    return '${start.day} ${_monthName(start.month)} – '
-        '${end.day} ${_monthName(end.month)} ${end.year}';
+    return '${start.day} ${shortMonth(start.month)} – '
+        '${end.day} ${shortMonth(end.month)} ${end.year}';
   }
 
-  String get subtitle =>
-      '$weekRangeLabel · JST · $weekCount judul tayang minggu ini';
+  String get subtitle => 'schedule_subtitle'.tr(
+    namedArgs: {'range': weekRangeLabel, 'count': '$weekCount'},
+  );
 
   /// On today's tab: the entry whose broadcast time is closest to the current
   /// JST clock. Only one card, no matter how many entries a day has.
@@ -74,7 +77,7 @@ class ScheduleViewModel extends ChangeNotifier {
     ScheduleEntry? best;
     var bestDistance = 1 << 30;
     for (final entry in entries) {
-      final minutes = _minutesOf(entry.time);
+      final minutes = minutesOf(entry.time);
       if (minutes == null) continue;
       final distance = (minutes - now).abs();
       if (distance < bestDistance) {
@@ -112,27 +115,12 @@ class ScheduleViewModel extends ChangeNotifier {
   static DateTime _dateOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 
-  static String _monthName(int month) => const [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
-  ][month - 1];
-
   static Map<int, List<ScheduleEntry>> _groupByWeekday(
     List<ScheduleEntry> entries,
   ) {
     final grouped = <int, List<ScheduleEntry>>{};
     for (final entry in entries) {
-      final weekday = _weekdayFromLabel(entry.day);
+      final weekday = weekdayFromLabel(entry.day);
       if (weekday == null) continue;
       (grouped[weekday] ??= <ScheduleEntry>[]).add(entry);
     }
@@ -142,43 +130,7 @@ class ScheduleViewModel extends ChangeNotifier {
     return grouped;
   }
 
-  /// Accepts "Mondays", "Monday", "monday" alike.
-  static int? _weekdayFromLabel(String? label) {
-    if (label == null) return null;
-    var key = label.trim().toLowerCase();
-    if (key.endsWith('s')) key = key.substring(0, key.length - 1);
-    switch (key) {
-      case 'monday':
-        return DateTime.monday;
-      case 'tuesday':
-        return DateTime.tuesday;
-      case 'wednesday':
-        return DateTime.wednesday;
-      case 'thursday':
-        return DateTime.thursday;
-      case 'friday':
-        return DateTime.friday;
-      case 'saturday':
-        return DateTime.saturday;
-      case 'sunday':
-        return DateTime.sunday;
-    }
-    return null;
-  }
-
-  static int _sortKey(String? time) => _minutesOf(time) ?? 1 << 30;
-
-  /// "21:30" → 1290. Entries without a usable time sort last.
-  static int? _minutesOf(String? time) {
-    if (time == null) return null;
-    final parts = time.trim().split(':');
-    if (parts.length < 2) return null;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return null;
-    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
-    return hour * 60 + minute;
-  }
+  static int _sortKey(String? time) => minutesOf(time) ?? 1 << 30;
 
   /// Broadcast times are JST (UTC+9); the device clock is not.
   static int _jstNowMinutes() {

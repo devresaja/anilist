@@ -1,5 +1,6 @@
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
+import 'package:anilist/shared/utils/weekday.dart';
 import 'package:flutter/foundation.dart';
 
 class HomeViewModel extends ChangeNotifier {
@@ -12,19 +13,24 @@ class HomeViewModel extends ChangeNotifier {
   String? _error;
   List<Anime> _airing = const [];
   List<Anime> _top = const [];
+  List<ScheduleEntry> _week = const [];
+  List<Anime> _heroes = const [];
 
   bool get loading => _loading;
   String? get error => _error;
   List<Anime> get airing => _airing;
   List<Anime> get top => _top;
 
-  /// The hero shows the first few currently airing shows.
-  List<Anime> get heroes => _airing.take(3).toList(growable: false);
+  /// The week's broadcast slots, Monday first, ordered by day and time. Real
+  /// schedule data — no made-up episode numbers.
+  List<ScheduleEntry> get week => _week;
 
-  /// Airing shows that actually have art for the wide hero slot.
-  List<Anime> get episodes => _airing.take(10).toList(growable: false);
+  /// Three random currently-airing shows, re-picked on every load so the hero
+  /// is not always the same titles from the top of the list.
+  List<Anime> get heroes => _heroes;
 
-  List<Anime> get becauseYouWatch => _top.skip(4).take(10).toList(growable: false);
+  List<Anime> get becauseYouWatch =>
+      _top.skip(4).take(10).toList(growable: false);
 
   @override
   void dispose() {
@@ -37,12 +43,17 @@ class HomeViewModel extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object?>([
         _repository.seasonNow(limit: 20),
         _repository.topAnime(limit: 20),
+        // The schedule is a secondary rail: a failing side request must not
+        // take the whole dashboard down.
+        _repository.schedule().catchError((_) => <ScheduleEntry>[]),
       ]);
       _airing = results[0] as List<Anime>;
       _top = (results[1] as PagedAnime).items;
+      _week = _sortedWeek(results[2] as List<ScheduleEntry>);
+      _heroes = _pickHeroes(_airing);
       _error = null;
     } catch (e) {
       _error = e.toString();
@@ -53,4 +64,28 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> refresh() => load();
+
+  static List<Anime> _pickHeroes(List<Anime> airing) {
+    final pool = [...airing]..shuffle();
+    return List<Anime>.unmodifiable(pool.take(3));
+  }
+
+  static List<ScheduleEntry> _sortedWeek(List<ScheduleEntry> entries) {
+    final start = jstWeekday();
+    final list = [...entries];
+    list.sort((a, b) {
+      final dayA = weekdayFromLabel(a.day);
+      final dayB = weekdayFromLabel(b.day);
+      // Order from today's slot forward, wrapping to the start of the week, so
+      // the rail opens with what is on now rather than yesterday.
+      final offsetA = dayA == null ? 7 : (dayA - start) % 7;
+      final offsetB = dayB == null ? 7 : (dayB - start) % 7;
+      final byDay = offsetA.compareTo(offsetB);
+      if (byDay != 0) return byDay;
+      final timeA = minutesOf(a.time) ?? 1 << 30;
+      final timeB = minutesOf(b.time) ?? 1 << 30;
+      return timeA.compareTo(timeB);
+    });
+    return List<ScheduleEntry>.unmodifiable(list);
+  }
 }

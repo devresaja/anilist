@@ -3,6 +3,7 @@ import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/search/model/search_filters.dart';
 import 'package:anilist/shared/widgets/app_chip.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -22,26 +23,29 @@ class FilterSheet extends StatefulWidget {
   final int total;
   final List<Genre> genres;
 
+  /// API value -> localization key. Labels are resolved at build time so the
+  /// chips follow the active language.
   static const Map<String, String> types = <String, String>{
-    'TV': 'tv',
-    'Film': 'movie',
-    'OVA': 'ova',
-    'ONA': 'ona',
-    'Spesial': 'special',
+    'tv': 'filter_type_tv',
+    'movie': 'filter_type_movie',
+    'ova': 'filter_type_ova',
+    'ona': 'filter_type_ona',
+    'special': 'filter_type_special',
   };
 
   static const Map<String, String> statuses = <String, String>{
-    'Tayang': 'airing',
-    'Tamat': 'complete',
-    'Akan datang': 'upcoming',
+    'airing': 'filter_status_airing',
+    'complete': 'filter_status_complete',
+    'upcoming': 'filter_status_upcoming',
   };
 
-  static const Map<String, int> years = <String, int>{
-    '2026': 2026,
-    '2025': 2025,
-    '2024': 2024,
-    '2023': 2023,
-    'Lebih lama': 2022,
+  /// Year -> optional label key; null means "just print the year".
+  static const Map<int, String?> years = <int, String?>{
+    2026: null,
+    2025: null,
+    2024: null,
+    2023: null,
+    2022: 'filter_year_older',
   };
 
   static Future<SearchFilters?> show(
@@ -94,8 +98,12 @@ class _FilterSheetState extends State<FilterSheet> {
     setState(() => _draft = _draft.copyWith(genreIds: ids));
   }
 
-  String get _ctaLabel =>
-      widget.total > 0 ? 'Tampilkan ${widget.total} hasil' : 'Terapkan filter';
+  String get _ctaLabel => widget.total > 0
+      ? context.tr(
+          'filter_show_results',
+          namedArgs: {'count': '${widget.total}'},
+        )
+      : context.tr('filter_apply');
 
   @override
   Widget build(BuildContext context) {
@@ -128,10 +136,10 @@ class _FilterSheetState extends State<FilterSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 10, 10, 0),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Filter',
-                        style: TextStyle(
+                        context.tr('filter_title'),
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
                           color: AppColors.ink,
@@ -146,9 +154,9 @@ class _FilterSheetState extends State<FilterSheet> {
                         minimumSize: const Size(0, 34),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        'Reset',
-                        style: TextStyle(
+                      child: Text(
+                        context.tr('filter_reset'),
+                        style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -164,16 +172,17 @@ class _FilterSheetState extends State<FilterSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _group(
-                        'Tipe',
+                        context.tr('filter_type'),
                         _wrap(
                           FilterSheet.types.entries.map((entry) {
-                            final active = _draft.type == entry.value;
+                            final active = _draft.type == entry.key;
                             return AppChip(
-                              entry.key,
+                              entry.value.tr(),
+                              comfortable: true,
                               active: active,
                               onTap: () => setState(
                                 () => _draft = _draft.copyWith(
-                                  type: active ? null : entry.value,
+                                  type: active ? null : entry.key,
                                 ),
                               ),
                             );
@@ -181,16 +190,17 @@ class _FilterSheetState extends State<FilterSheet> {
                         ),
                       ),
                       _group(
-                        'Status',
+                        context.tr('filter_status'),
                         _wrap(
                           FilterSheet.statuses.entries.map((entry) {
-                            final active = _draft.status == entry.value;
+                            final active = _draft.status == entry.key;
                             return AppChip(
-                              entry.key,
+                              entry.value.tr(),
+                              comfortable: true,
                               active: active,
                               onTap: () => setState(
                                 () => _draft = _draft.copyWith(
-                                  status: active ? null : entry.value,
+                                  status: active ? null : entry.key,
                                 ),
                               ),
                             );
@@ -198,24 +208,25 @@ class _FilterSheetState extends State<FilterSheet> {
                         ),
                       ),
                       _group(
-                        'Tahun',
+                        context.tr('filter_year'),
                         _wrap(
                           FilterSheet.years.entries.map((entry) {
-                            final active = _draft.year == entry.value;
+                            final active = _draft.year == entry.key;
                             return AppChip(
-                              entry.key,
+                              entry.value?.tr() ?? '${entry.key}',
+                              comfortable: true,
                               active: active,
                               onTap: () => setState(
                                 () => _draft = _draft.copyWith(
-                                  year: active ? null : entry.value,
+                                  year: active ? null : entry.key,
                                 ),
                               ),
                             );
                           }).toList(),
                         ),
                       ),
-                      _group('Skor minimum', _scoreSlider()),
-                      _group('Genre', _genreChips()),
+                      _group(context.tr('filter_min_score'), _scoreSlider()),
+                      _group(context.tr('filter_genre'), _genreChips()),
                     ],
                   ),
                 ),
@@ -335,7 +346,7 @@ class _FilterSheetState extends State<FilterSheet> {
       _genres.map((genre) {
         return AppChip(
           genre.name,
-          dense: true,
+          comfortable: true,
           active: _draft.genreIds.contains(genre.id),
           onTap: () => _toggleGenre(genre.id),
         );

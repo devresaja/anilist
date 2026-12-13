@@ -3,9 +3,11 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/schedule/viewmodel/schedule_viewmodel.dart';
+import 'package:anilist/shared/utils/weekday.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -31,7 +33,7 @@ class _ScheduleView extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<ScheduleViewModel>();
     final subtitle = vm.loading || (vm.error != null && vm.raw.isEmpty)
-        ? 'Jadwal tayang · JST'
+        ? context.tr('schedule_subtitle_default')
         : vm.subtitle;
 
     return Scaffold(
@@ -46,9 +48,9 @@ class _ScheduleView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Schedule',
-                    style: TextStyle(
+                  Text(
+                    context.tr('schedule_title'),
+                    style: const TextStyle(
                       fontSize: 26,
                       height: 1.1,
                       fontWeight: FontWeight.w900,
@@ -95,8 +97,6 @@ class _WeekStrip extends StatelessWidget {
 
   final ScheduleViewModel vm;
 
-  static const _labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
   @override
   Widget build(BuildContext context) {
     if (vm.loading) return const _WeekStripSkeleton();
@@ -116,7 +116,7 @@ class _WeekStrip extends StatelessWidget {
             children: [
               for (var i = 0; i < days.length; i++)
                 _DayCell(
-                  label: _labels[days[i].weekday - 1],
+                  label: shortDay(days[i].weekday),
                   date: days[i],
                   width: cellWidth,
                   active: i == vm.selectedDayIndex,
@@ -244,7 +244,7 @@ class _ScheduleBody extends StatelessWidget {
       return _refreshable(
         children: [
           StateViews.empty(
-            'Tidak ada jadwal untuk hari ini.',
+            context.tr('schedule_empty'),
             icon: Icons.event_busy_rounded,
           ),
           const SizedBox(height: 110),
@@ -285,6 +285,11 @@ class _LiveCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = entry.time ?? '—';
+    final eps = context.tr(
+      'schedule_eps',
+      namedArgs: {'count': '${entry.episode ?? '—'}'},
+    );
+    final meta = '${entry.anime.type ?? 'TV'} · $eps';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GestureDetector(
@@ -322,9 +327,9 @@ class _LiveCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 5),
-                        const Text(
-                          'LIVE',
-                          style: TextStyle(
+                        Text(
+                          context.tr('schedule_live'),
+                          style: const TextStyle(
                             fontSize: 8.5,
                             height: 1.1,
                             fontWeight: FontWeight.w900,
@@ -358,7 +363,7 @@ class _LiveCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Episode ${entry.episode ?? '—'} · $time',
+                      meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -392,6 +397,11 @@ class _ScheduleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = entry.time ?? '—';
+    final eps = context.tr(
+      'schedule_eps',
+      namedArgs: {'count': '${entry.episode ?? '—'}'},
+    );
+    final meta = '${entry.anime.type ?? 'TV'} · $eps';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
@@ -468,7 +478,7 @@ class _ScheduleRow extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Episode ${entry.episode ?? '—'} · $time',
+                            meta,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

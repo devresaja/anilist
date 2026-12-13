@@ -12,6 +12,7 @@ import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
 import 'package:anilist/shared/widgets/section_header.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -185,7 +186,7 @@ class _SearchViewState extends State<_SearchView> {
       cursorColor: AppColors.primary,
       cursorWidth: 1.4,
       decoration: InputDecoration(
-        hintText: 'Cari anime, genre, studio…',
+        hintText: context.tr('search_hint'),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -203,7 +204,7 @@ class _SearchViewState extends State<_SearchView> {
         suffixIcon: _hasText
             ? IconButton(
                 onPressed: _clearQuery,
-                tooltip: 'Hapus pencarian',
+                tooltip: context.tr('search_clear'),
                 padding: EdgeInsets.zero,
                 splashRadius: 16,
                 constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -225,8 +226,20 @@ class _SearchViewState extends State<_SearchView> {
   Widget _body(SearchViewModel vm) {
     if (vm.isDiscovery) return _discovery(vm);
 
+    // The quick filter chips are their own surface: keep them mounted while the
+    // result list is loading, empty or failed, so the active filter can always
+    // be removed.
+    return Column(
+      children: [
+        _quickChips(vm),
+        Expanded(child: _resultArea(vm)),
+      ],
+    );
+  }
+
+  Widget _resultArea(SearchViewModel vm) {
     if (vm.loading && vm.results.isEmpty) {
-      return StateViews.loading(label: 'Mencari…');
+      return StateViews.loading(label: context.tr('state_searching'));
     }
 
     if (vm.error != null && vm.results.isEmpty) {
@@ -247,11 +260,9 @@ class _SearchViewState extends State<_SearchView> {
 
   String _emptyMessage(SearchViewModel vm) {
     if (vm.query.isNotEmpty) {
-      return 'Tidak ada hasil untuk "${vm.query}".\n'
-          'Coba kata kunci lain atau longgarkan filter.';
+      return context.tr('search_empty_query', namedArgs: {'query': vm.query});
     }
-    return 'Tidak ada hasil dengan filter ini.\n'
-        'Coba longgarkan filter.';
+    return context.tr('search_empty_filters');
   }
 
   // Discovery ---------------------------------------------------------------
@@ -276,7 +287,7 @@ class _SearchViewState extends State<_SearchView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader('Terakhir dicari'),
+          SectionHeader(context.tr('search_recent')),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -285,7 +296,7 @@ class _SearchViewState extends State<_SearchView> {
                 .map(
                   (term) => AppChip(
                     term,
-                    dense: true,
+                    comfortable: true,
                     icon: Icons.history_rounded,
                     onTap: () => _useQuery(term),
                   ),
@@ -303,17 +314,17 @@ class _SearchViewState extends State<_SearchView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader('Trending'),
+          SectionHeader(context.tr('search_trending')),
           const SizedBox(height: 6),
           if (vm.trendingLoading)
-            StateViews.loading(label: 'Memuat yang populer…')
+            StateViews.loading(label: context.tr('state_loading_popular'))
           else if (vm.trending.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: vm.discoveryError == null
-                  ? const Text(
-                      'Belum ada data populer.',
-                      style: TextStyle(
+                  ? Text(
+                      context.tr('search_no_trending'),
+                      style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted,
@@ -334,9 +345,9 @@ class _SearchViewState extends State<_SearchView> {
                         ),
                         TextButton(
                           onPressed: vm.retryDiscovery,
-                          child: const Text(
-                            'Coba lagi',
-                            style: TextStyle(
+                          child: Text(
+                            context.tr('action_retry'),
+                            style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
@@ -361,7 +372,7 @@ class _SearchViewState extends State<_SearchView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader('Jelajahi genre'),
+          SectionHeader(context.tr('search_browse_genres')),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -370,7 +381,7 @@ class _SearchViewState extends State<_SearchView> {
                 .map(
                   (genre) => AppChip(
                     genre.name,
-                    dense: true,
+                    comfortable: true,
                     onTap: () =>
                         context.push(AppRoutes.genre(genre.id, genre.name)),
                   ),
@@ -390,12 +401,14 @@ class _SearchViewState extends State<_SearchView> {
       controller: _scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        SliverToBoxAdapter(child: _quickChips(vm)),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
             child: Text(
-              '$count hasil · urut skor',
+              context.tr(
+                'search_results_count',
+                namedArgs: {'count': '$count'},
+              ),
               style: const TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
@@ -426,15 +439,15 @@ class _SearchViewState extends State<_SearchView> {
       child: Row(
         children: [
           AppChip(
-            'Semua',
-            dense: true,
+            context.tr('search_all'),
+            comfortable: true,
             active: !filters.isActive,
             onTap: () => vm.applyFilters(SearchFilters.none),
           ),
           const SizedBox(width: 7),
           AppChip(
-            'TV',
-            dense: true,
+            context.tr('search_tv'),
+            comfortable: true,
             active: filters.type == 'tv',
             onTap: () => vm.applyFilters(
               filters.copyWith(type: filters.type == 'tv' ? null : 'tv'),
@@ -442,8 +455,8 @@ class _SearchViewState extends State<_SearchView> {
           ),
           const SizedBox(width: 7),
           AppChip(
-            'Film',
-            dense: true,
+            context.tr('search_movie'),
+            comfortable: true,
             active: filters.type == 'movie',
             onTap: () => vm.applyFilters(
               filters.copyWith(type: filters.type == 'movie' ? null : 'movie'),
@@ -451,8 +464,8 @@ class _SearchViewState extends State<_SearchView> {
           ),
           const SizedBox(width: 7),
           AppChip(
-            'Airing',
-            dense: true,
+            context.tr('search_airing'),
+            comfortable: true,
             active: filters.status == 'airing',
             onTap: () => vm.applyFilters(
               filters.copyWith(
@@ -463,16 +476,16 @@ class _SearchViewState extends State<_SearchView> {
           const SizedBox(width: 7),
           AppChip(
             '2026',
-            dense: true,
+            comfortable: true,
             active: filters.year == 2026,
             onTap: () => vm.applyFilters(
               filters.copyWith(year: filters.year == 2026 ? null : 2026),
             ),
           ),
           const SizedBox(width: 7),
-          const AppChip(
-            'Urut: skor',
-            dense: true,
+          AppChip(
+            context.tr('search_sort_score'),
+            comfortable: true,
             active: true,
             icon: Icons.swap_vert_rounded,
           ),
@@ -508,9 +521,9 @@ class _SearchViewState extends State<_SearchView> {
               size: 15,
               color: AppColors.primary,
             ),
-            label: const Text(
-              'Gagal memuat. Coba lagi',
-              style: TextStyle(
+            label: Text(
+              context.tr('state_failed_retry'),
+              style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
@@ -604,7 +617,7 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final episodes = anime.episodes == null
-        ? 'Ongoing'
+        ? context.tr('label_ongoing')
         : '${anime.episodes} ep';
     final meta = '${anime.type ?? 'TV'} · ${anime.year ?? '—'} · $episodes';
     final genres = anime.genres.take(3).map((genre) => genre.name).join(' · ');

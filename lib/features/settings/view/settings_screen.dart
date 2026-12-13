@@ -4,8 +4,7 @@ import 'package:anilist/shared/utils/links.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Guest-mode settings. Nothing here is stored: there is no account and no
-/// preference file, so the screen says that plainly instead of pretending.
+/// Settings screen: appearance, content filters and app info.
 ///
 /// A bottom-nav branch, so it never adds its own navigation bar.
 class SettingsScreen extends StatefulWidget {
@@ -28,9 +27,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
           children: [
-            const Text(
-              'Settings',
-              style: TextStyle(
+            Text(
+              context.tr('settings_title'),
+              style: const TextStyle(
                 fontSize: 26,
                 height: 1.1,
                 fontWeight: FontWeight.w900,
@@ -38,75 +37,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 color: AppColors.ink,
               ),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Mode tamu · tidak ada data yang disimpan',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                height: 1.3,
-                fontWeight: FontWeight.w600,
-                color: AppColors.muted,
-              ),
-            ),
             const SizedBox(height: 18),
-            const _GuestCard(),
-            const SizedBox(height: 22),
-            _group('TAMPILAN', [
-              const _SettingRow(
+            _group(context.tr('settings_section_display'), [
+              _SettingRow(
                 icon: Icons.dark_mode_rounded,
-                label: 'Tema',
-                value: 'Gelap',
+                label: context.tr('settings_theme'),
+                value: context.tr('settings_theme_dark'),
               ),
               _SettingRow(
                 icon: Icons.translate_rounded,
-                label: 'Bahasa',
+                label: context.tr('settings_language'),
                 value: _languageCode == 'en'
-                    ? 'English (EN)'
-                    : 'Indonesia (ID)',
+                    ? '${context.tr('language_english')} (EN)'
+                    : '${context.tr('language_indonesian')} (ID)',
                 valueChip: true,
                 onTap: _pickLanguage,
               ),
             ]),
             const SizedBox(height: 18),
-            _group('KONTEN', [
-              const _SettingRow(
+            _group(context.tr('settings_section_content'), [
+              _SettingRow(
                 icon: Icons.visibility_off_rounded,
-                label: 'Sembunyikan judul dewasa',
-                trailing: _StaticSwitch(),
+                label: context.tr('settings_hide_adult'),
+                trailing: const _StaticSwitch(),
               ),
-              const _SettingRow(
+              _SettingRow(
                 icon: Icons.dns_rounded,
-                label: 'Sumber data',
+                label: context.tr('settings_data_source'),
                 value: 'Tenrai API',
               ),
             ]),
             const SizedBox(height: 18),
-            _group('TENTANG', [
+            _group(context.tr('settings_section_about'), [
               _SettingRow(
                 icon: Icons.info_outline_rounded,
-                label: 'Versi',
+                label: context.tr('settings_version'),
                 value: AppInfo.fullVersion,
               ),
               _SettingRow(
                 icon: Icons.description_outlined,
-                label: 'Lisensi open source',
+                label: context.tr('settings_licenses'),
                 onTap: () => openExternal('https://pub.dev'),
               ),
               _SettingRow(
                 icon: Icons.policy_rounded,
-                label: 'Syarat & privasi',
+                label: context.tr('settings_terms'),
                 onTap: () => openExternal('https://tenrai.org/terms'),
               ),
             ]),
             const SizedBox(height: 20),
-            const Text(
-              'Anilist tidak berafiliasi dengan MyAnimeList. '
-              'Data milik pemiliknya masing-masing.',
+            Text(
+              context.tr('settings_disclaimer'),
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 9,
                 height: 1.6,
                 fontWeight: FontWeight.w500,
@@ -168,6 +152,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final picked = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
+      // The settings tab lives inside the shell navigator, but the sheet must
+      // sit above the floating bottom navigation.
+      useRootNavigator: true,
+      useSafeArea: true,
       builder: (sheetContext) => _LanguageSheet(
         current: _languageCode,
         bottomInset: MediaQuery.viewInsetsOf(sheetContext).bottom,
@@ -191,72 +179,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted) return;
     if (switched) setState(() => _languageCode = picked);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Guest notice
-// ---------------------------------------------------------------------------
-
-class _GuestCard extends StatelessWidget {
-  const _GuestCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primary),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.bg,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Icon(
-              Icons.shield_rounded,
-              size: 19,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tanpa akun, tanpa data',
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.25,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.ink,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Semua yang kamu lihat dibaca langsung dari katalog.',
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -403,14 +325,16 @@ class _LanguageSheet extends StatelessWidget {
   final double bottomInset;
 
   static const _options = <(String, String)>[
-    ('id', 'Bahasa Indonesia'),
-    ('en', 'English'),
+    ('id', 'language_indonesian'),
+    ('en', 'language_english'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
+      padding: EdgeInsets.only(
+        bottom: bottomInset + AppLayout.bottomNavInset(context) + AppSpacing.sm,
+      ),
       child: Container(
         margin: const EdgeInsets.all(12),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -434,9 +358,9 @@ class _LanguageSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Bahasa',
-              style: TextStyle(
+            Text(
+              context.tr('language_sheet_title'),
+              style: const TextStyle(
                 fontSize: 15,
                 height: 1.2,
                 fontWeight: FontWeight.w900,
@@ -444,9 +368,9 @@ class _LanguageSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            const Text(
-              'Hanya berlaku selama aplikasi terbuka, tidak disimpan.',
-              style: TextStyle(
+            Text(
+              context.tr('language_sheet_note'),
+              style: const TextStyle(
                 fontSize: 9.5,
                 height: 1.4,
                 fontWeight: FontWeight.w600,
@@ -477,7 +401,7 @@ class _LanguageSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          option.$2,
+                          context.tr(option.$2),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.2,

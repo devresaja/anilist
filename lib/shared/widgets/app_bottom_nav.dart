@@ -1,31 +1,35 @@
 import 'dart:ui';
 
 import 'package:anilist/core/theme/app_theme.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NavDestination {
-  const NavDestination(this.label, this.icon, this.activeIcon);
-  final String label;
+  const NavDestination(this.labelKey, this.icon, this.activeIcon);
+  final String labelKey;
   final IconData icon;
   final IconData activeIcon;
 }
 
 const kNavDestinations = <NavDestination>[
-  NavDestination('Home', Icons.home_outlined, Icons.home_rounded),
-  NavDestination('Explore', Icons.explore_outlined, Icons.explore_rounded),
+  NavDestination('nav_home', Icons.home_outlined, Icons.home_rounded),
+  NavDestination('nav_explore', Icons.explore_outlined, Icons.explore_rounded),
   NavDestination(
-      'Schedule', Icons.calendar_month_outlined, Icons.calendar_month_rounded),
-  NavDestination('Settings', Icons.settings_outlined, Icons.settings_rounded),
+    'nav_schedule',
+    Icons.calendar_month_outlined,
+    Icons.calendar_month_rounded,
+  ),
+  NavDestination(
+    'nav_settings',
+    Icons.settings_outlined,
+    Icons.settings_rounded,
+  ),
 ];
 
 /// Floating pill navigation from the design file: the active destination
 /// expands and shows its label, the rest stay as icons.
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({
-    super.key,
-    required this.index,
-    required this.onSelect,
-  });
+  const AppBottomNav({super.key, required this.index, required this.onSelect});
 
   final int index;
   final ValueChanged<int> onSelect;
@@ -87,7 +91,10 @@ class _NavItem extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: EdgeInsets.symmetric(horizontal: active ? 16 : 18, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: active ? 16 : 18,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
           color: active ? AppColors.primarySoft : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
@@ -103,7 +110,7 @@ class _NavItem extends StatelessWidget {
             if (active) ...[
               const SizedBox(width: 7),
               Text(
-                destination.label,
+                context.tr(destination.labelKey),
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,

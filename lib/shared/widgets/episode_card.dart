@@ -4,30 +4,39 @@ import 'package:anilist/shared/widgets/net_image.dart';
 import 'package:anilist/shared/widgets/score_pill.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Landscape card for "new episode" rows: art on top, solid footer underneath
+/// Landscape card for the broadcast rails: art on top, solid footer underneath
 /// so the title never fights with the artwork.
+///
+/// [badge] carries real slot information from the schedule (for example
+/// "Sen 21:30"); there is no made-up episode number here.
 class EpisodeCard extends StatelessWidget {
   const EpisodeCard(
     this.anime, {
     super.key,
-    required this.episode,
+    required this.badge,
+    this.subtitle,
     this.width = 158,
+    this.height = 172,
     this.onTap,
   });
 
   final Anime anime;
-  final int episode;
+  final String badge;
+  final String? subtitle;
   final double width;
+  final double height;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final imageHeight = width * 0.66;
+    final footer = subtitle ?? '${anime.type ?? 'TV'} · ${anime.episodeLabel}';
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: width,
+        height: height,
         decoration: BoxDecoration(
           color: const Color(0xFF0B0C0D),
           borderRadius: BorderRadius.circular(AppRadius.card),
@@ -37,8 +46,9 @@ class EpisodeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: imageHeight,
+            // The art takes every pixel the footer does not need, so the card
+            // never shows a dead band between image and text.
+            Expanded(
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -47,14 +57,16 @@ class EpisodeCard extends StatelessWidget {
                     left: 8,
                     top: 8,
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0B0C0D),
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Text(
-                        'EP $episode',
+                        badge,
                         style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
@@ -73,8 +85,9 @@ class EpisodeCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+              padding: const EdgeInsets.fromLTRB(10, 7, 10, 9),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -89,11 +102,11 @@ class EpisodeCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
-                    'Episode baru · 24m',
+                  Text(
+                    footer,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 8.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.muted,

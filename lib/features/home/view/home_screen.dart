@@ -3,11 +3,15 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:anilist/features/home/viewmodel/home_viewmodel.dart';
+import 'package:anilist/shared/utils/weekday.dart';
 import 'package:anilist/shared/widgets/anime_rail.dart';
+import 'package:anilist/shared/widgets/brand_logo.dart';
 import 'package:anilist/shared/widgets/episode_card.dart';
 import 'package:anilist/shared/widgets/net_image.dart';
+import 'package:anilist/shared/widgets/section_header.dart';
 import 'package:anilist/shared/widgets/state_views.dart';
 import 'package:anilist/shared/widgets/trailer_sheet.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -18,8 +22,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) =>
-          HomeViewModel(ctx.read<AnimeRepository>())..load(),
+      create: (ctx) => HomeViewModel(ctx.read<AnimeRepository>())..load(),
       child: const _HomeView(),
     );
   }
@@ -59,10 +62,16 @@ class _HomeView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 18),
               child: AnimeRail(
-                title: 'Top hits',
+                title: context.tr('home_top_hits'),
                 items: vm.top.take(12).toList(),
                 showRank: true,
-                actionLabel: 'Ranking',
+                actionLabel: context.tr('home_ranking'),
+                onAction: () => context.push(
+                  AppRoutes.catalogList(
+                    title: context.tr('home_ranking_title'),
+                    ranking: true,
+                  ),
+                ),
                 onTapItem: _openDetail(context),
               ),
             ),
@@ -70,17 +79,29 @@ class _HomeView extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(top: 20),
-              child: _NewEpisodes(items: vm.episodes),
+              child: _WeekSchedule(items: vm.week.take(12).toList()),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(top: 20),
               child: AnimeRail(
-                title: 'Because you like Action',
+                title: context.tr('home_because_action'),
                 items: vm.becauseYouWatch,
                 cardWidth: 106,
-                actionLabel: 'Lihat semua',
+                actionLabel: context.tr('action_see_all'),
+                onAction: () {
+                  final actionGenres = _genreIds(vm.becauseYouWatch, 'Action');
+                  context.push(
+                    AppRoutes.catalogList(
+                      title: context.tr('home_because_action'),
+                      subtitle: actionGenres == null
+                          ? context.tr('home_action_subtitle_generic')
+                          : context.tr('home_action_subtitle'),
+                      genres: actionGenres,
+                    ),
+                  );
+                },
                 onTapItem: _openDetail(context),
               ),
             ),
@@ -94,6 +115,17 @@ class _HomeView extends StatelessWidget {
 
 void Function(Anime anime) _openDetail(BuildContext context) {
   return (anime) => context.push(AppRoutes.anime(anime.id));
+}
+
+/// Ids of [name] as seen in [items]; the rails carry no genre ids of their own,
+/// so the first match in the loaded catalogue is used as the filter.
+List<int>? _genreIds(List<Anime> items, String name) {
+  for (final anime in items) {
+    for (final genre in anime.genres) {
+      if (genre.name.toLowerCase() == name.toLowerCase()) return [genre.id];
+    }
+  }
+  return null;
 }
 
 class _HeroCarousel extends StatefulWidget {
@@ -179,38 +211,7 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'A',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF08100F),
-              height: 1,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        const Text(
-          'anilist',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.6,
-            color: AppColors.ink,
-          ),
-        ),
-      ],
-    );
+    return const BrandLogo(size: 30);
   }
 }
 
@@ -251,7 +252,11 @@ class _HeroSlide extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NetImage(anime.backdrop, fallbackUrl: anime.backdropFallback, fit: BoxFit.cover),
+          NetImage(
+            anime.backdrop,
+            fallbackUrl: anime.backdropFallback,
+            fit: BoxFit.cover,
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -278,7 +283,9 @@ class _HeroSlide extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 5),
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(999),
@@ -294,9 +301,9 @@ class _HeroSlide extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Text(
-                            'SEDANG TAYANG',
-                            style: TextStyle(
+                          Text(
+                            context.tr('home_now_airing'),
+                            style: const TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1,
@@ -335,14 +342,14 @@ class _HeroSlide extends StatelessWidget {
                 Row(
                   children: [
                     _HeroButton(
-                      label: 'Play trailer',
+                      label: context.tr('home_play_trailer'),
                       icon: Icons.play_arrow_rounded,
                       filled: true,
                       onTap: () => _openTrailer(context, anime),
                     ),
                     const SizedBox(width: 8),
                     _HeroButton(
-                      label: 'Detail',
+                      label: context.tr('home_detail'),
                       icon: Icons.info_outline_rounded,
                       onTap: () => context.push(AppRoutes.anime(anime.id)),
                     ),
@@ -361,7 +368,13 @@ class _HeroSlide extends StatelessWidget {
       context.push(AppRoutes.anime(anime.id));
       return;
     }
-    TrailerSheet.show(context, anime);
+    TrailerSheet.show(
+      context,
+      anime,
+      // Keep the sheet above the floating tab bar; the root-navigator barrier
+      // still blocks taps on the nav while it is open.
+      bottomOffset: AppLayout.bottomNavHeight + AppSpacing.sm,
+    );
   }
 }
 
@@ -392,9 +405,11 @@ class _HeroButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon,
-                size: 17,
-                color: filled ? const Color(0xFF08100F) : AppColors.ink),
+            Icon(
+              icon,
+              size: 17,
+              color: filled ? const Color(0xFF08100F) : AppColors.ink,
+            ),
             const SizedBox(width: 6),
             Text(
               label,
@@ -411,10 +426,10 @@ class _HeroButton extends StatelessWidget {
   }
 }
 
-class _NewEpisodes extends StatelessWidget {
-  const _NewEpisodes({required this.items});
+class _WeekSchedule extends StatelessWidget {
+  const _WeekSchedule({required this.items});
 
-  final List<Anime> items;
+  final List<ScheduleEntry> items;
 
   @override
   Widget build(BuildContext context) {
@@ -422,15 +437,12 @@ class _NewEpisodes extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            'Episode baru',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: SectionHeader(
+            context.tr('home_schedule'),
+            action: context.tr('action_see_all'),
+            onAction: () => context.go(AppRoutes.schedule),
           ),
         ),
         const SizedBox(height: 10),
@@ -441,11 +453,17 @@ class _NewEpisodes extends StatelessWidget {
             padding: const EdgeInsets.only(left: 20, right: 8),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, index) => EpisodeCard(
-              items[index],
-              episode: index + 1,
-              onTap: () => context.push(AppRoutes.anime(items[index].id)),
-            ),
+            itemBuilder: (context, index) {
+              final entry = items[index];
+              return EpisodeCard(
+                entry.anime,
+                badge: scheduleBadge(entry.day, entry.time),
+                subtitle:
+                    '${entry.anime.type ?? 'TV'} · '
+                    '${entry.anime.episodeLabel} · JST',
+                onTap: () => context.push(AppRoutes.anime(entry.anime.id)),
+              );
+            },
           ),
         ),
       ],
