@@ -103,11 +103,6 @@ class AnimeRepository {
     return List<ScheduleEntry>.unmodifiable(entries);
   }
 
-  Future<Anime> random() async {
-    final json = await _api.randomAnime();
-    return Anime.fromJson(json['data'] as Map<String, dynamic>);
-  }
-
   /// Characters are the heaviest payload (One Piece has >1.4k entries), so the
   /// parsed list is kept for the session and reused when the sheet opens.
   final Map<int, List<AnimeCharacter>> _characterCache = {};
@@ -128,16 +123,6 @@ class AnimeRepository {
     return result;
   }
 
-  Future<List<AnimeStaff>> staff(int id) async {
-    final json = await _api.animeStaff(id);
-    return List<AnimeStaff>.unmodifiable(
-      ((json['data'] as List?) ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(AnimeStaff.fromJson)
-          .where((person) => person.id != 0 && person.name.isNotEmpty),
-    );
-  }
-
   Future<AnimeThemes?> themes(int id) async {
     final json = await _api.animeThemes(id);
     final data = json['data'];
@@ -154,14 +139,6 @@ class AnimeRepository {
           .map(AnimeRelationGroup.fromJson)
           .where((group) => group.entries.isNotEmpty),
     );
-  }
-
-  Future<AnimeStatistics?> statistics(int id) async {
-    final json = await _api.animeStatistics(id);
-    final data = json['data'];
-    if (data is! Map<String, dynamic>) return null;
-    final statistics = AnimeStatistics.fromJson(data);
-    return statistics.isEmpty ? null : statistics;
   }
 
   Future<List<AnimePicture>> pictures(int id) async {

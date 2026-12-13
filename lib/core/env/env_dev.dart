@@ -24,8 +24,4 @@ abstract class EnvDev {
   static String firebaseProjectId = _EnvDev.firebaseProjectId;
   @EnviedField(varName: 'firebaseStorageBucket')
   static String firebaseStorageBucket = _EnvDev.firebaseStorageBucket;
-  @EnviedField(varName: 'unityGameId')
-  static String unityGameId = _EnvDev.unityGameId;
-  @EnviedField(varName: 'admobAppId')
-  static String admobAppId = _EnvDev.admobAppId;
 }

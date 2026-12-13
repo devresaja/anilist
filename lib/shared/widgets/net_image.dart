@@ -85,8 +85,11 @@ class _ImageFallback extends StatelessWidget {
     return const ColoredBox(
       color: AppColors.surfaceAlt,
       child: Center(
-        child: Icon(Icons.image_not_supported_outlined,
-            color: AppColors.dim, size: 20),
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          color: AppColors.dim,
+          size: 20,
+        ),
       ),
     );
   }

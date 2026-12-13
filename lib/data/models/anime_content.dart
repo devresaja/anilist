@@ -89,37 +89,6 @@ class AnimeCharacter {
   }
 }
 
-class AnimeStaff {
-  const AnimeStaff({
-    required this.id,
-    required this.name,
-    this.imageUrl,
-    this.positions = const [],
-  });
-
-  final int id;
-  final String name;
-  final String? imageUrl;
-  final List<String> positions;
-
-  String get roleLabel => positions.take(2).join(', ');
-
-  factory AnimeStaff.fromJson(Map<String, dynamic> json) {
-    final person = json['person'] as Map<String, dynamic>?;
-    final positions = ((json['positions'] as List?) ?? const [])
-        .whereType<String>()
-        .where((position) => position.trim().isNotEmpty)
-        .toList(growable: false);
-
-    return AnimeStaff(
-      id: (person?['mal_id'] as num?)?.toInt() ?? 0,
-      name: (person?['name'] as String?)?.trim() ?? '',
-      imageUrl: _pickImage(person?['images'] as Map<String, dynamic>?),
-      positions: positions,
-    );
-  }
-}
-
 class AnimeThemes {
   const AnimeThemes({this.openings = const [], this.endings = const []});
 
@@ -187,81 +156,12 @@ class AnimeRelationGroup {
       );
 }
 
-class ScoreBucket {
-  const ScoreBucket({
-    required this.score,
-    required this.votes,
-    required this.percentage,
-  });
-
-  final int score;
-  final int votes;
-  final double percentage;
-
-  factory ScoreBucket.fromJson(Map<String, dynamic> json) => ScoreBucket(
-    score: (json['score'] as num?)?.toInt() ?? 0,
-    votes: (json['votes'] as num?)?.toInt() ?? 0,
-    percentage: (json['percentage'] as num?)?.toDouble() ?? 0,
-  );
-}
-
-class AnimeStatistics {
-  const AnimeStatistics({
-    this.watching = 0,
-    this.completed = 0,
-    this.onHold = 0,
-    this.dropped = 0,
-    this.planToWatch = 0,
-    this.scores = const [],
-  });
-
-  final int watching;
-  final int completed;
-  final int onHold;
-  final int dropped;
-  final int planToWatch;
-  final List<ScoreBucket> scores;
-
-  bool get isEmpty =>
-      watching == 0 &&
-      completed == 0 &&
-      onHold == 0 &&
-      dropped == 0 &&
-      planToWatch == 0 &&
-      scores.isEmpty;
-
-  /// 45.8% -> "45.8%" (one decimal only when it adds information).
-  static String percentageLabel(double value) {
-    final rounded = value.roundToDouble();
-    final text = (value - rounded).abs() < 0.05
-        ? rounded.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
-    return '$text%';
-  }
-
-  factory AnimeStatistics.fromJson(Map<String, dynamic>? json) {
-    if (json == null) return const AnimeStatistics();
-    return AnimeStatistics(
-      watching: (json['watching'] as num?)?.toInt() ?? 0,
-      completed: (json['completed'] as num?)?.toInt() ?? 0,
-      onHold: (json['on_hold'] as num?)?.toInt() ?? 0,
-      dropped: (json['dropped'] as num?)?.toInt() ?? 0,
-      planToWatch: (json['plan_to_watch'] as num?)?.toInt() ?? 0,
-      scores: ((json['scores'] as List?) ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(ScoreBucket.fromJson)
-          .toList(growable: false),
-    );
-  }
-}
-
 class AnimePicture {
   const AnimePicture({this.smallUrl, this.largeUrl});
 
   final String? smallUrl;
   final String? largeUrl;
 
-  String get thumb => largeUrl ?? smallUrl ?? '';
   String get full => largeUrl ?? smallUrl ?? '';
 
   factory AnimePicture.fromJson(Map<String, dynamic> json) {

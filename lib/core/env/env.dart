@@ -95,22 +95,4 @@ abstract class Env {
         return EnvDev.firebaseStorageBucket;
     }
   }
-
-  static String get unityGameId {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.unityGameId;
-      case EnvType.dev:
-        return EnvDev.unityGameId;
-    }
-  }
-
-  static String get admobAppId {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.admobAppId;
-      case EnvType.dev:
-        return EnvDev.admobAppId;
-    }
-  }
 }

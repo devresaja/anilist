@@ -1,5 +1,5 @@
 name: anilist
-description: "A new Flutter project."
+description: "An anime catalogue app: browse, search, schedule and details, powered by the Tenrai API."
 publish_to: 'none'
 
 # latest release: 1.3.2+16
@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
 
   # UI / state
-  cupertino_icons: ^2.0.0
   provider: ^6.1.2
   go_router: ^18.1.5
   easy_localization: ^3.0.7+1
@@ -22,18 +21,11 @@ dependencies:
   # Networking
   dio: ^5.5.0+1
 
-  # Crash reporting only — no auth, no database, no user data.
+  # Crash reporting only — no auth, no database, no analytics, no user data.
   firebase_core: ^5.2.0
-  firebase_analytics: ^13.1.0
   firebase_crashlytics: ^6.1.0
 
-  # Kept for the paused ad modules (not wired into the app).
-  google_mobile_ads: ^9.2.0
-  unity_ads_plugin: ^0.7.0
-  bloc: ^9.2.2
-  shared_preferences: ^2.3.1
-
-  # Build metadata
+  # Build metadata and OTA config
   package_info_plus: ^10.2.2
   shorebird_code_push: ^2.0.7
   envied: ^1.3.10
@@ -50,9 +42,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
     - assets/i18n/
-    - assets/svgs/
     - shorebird.yaml
 
   fonts:

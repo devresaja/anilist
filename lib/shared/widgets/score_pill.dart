@@ -30,8 +30,11 @@ class ScorePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star_rounded,
-              size: compact ? 10 : 12, color: AppColors.gold),
+          Icon(
+            Icons.star_rounded,
+            size: compact ? 10 : 12,
+            color: AppColors.gold,
+          ),
           const SizedBox(width: 3),
           Text(
             value.toStringAsFixed(2),

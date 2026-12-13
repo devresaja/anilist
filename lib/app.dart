@@ -21,9 +21,7 @@ class _AnilistAppState extends State<AnilistApp> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        Provider<AnimeRepository>(create: (_) => AnimeRepository()),
-      ],
+      providers: [Provider<AnimeRepository>(create: (_) => AnimeRepository())],
       child: MaterialApp.router(
         title: AppInfo.appName,
         debugShowCheckedModeBanner: kDebugMode,
@@ -38,8 +36,9 @@ class _AnilistAppState extends State<AnilistApp> {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.noScaling),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.noScaling),
           child: child ?? const SizedBox.shrink(),
         ),
       ),

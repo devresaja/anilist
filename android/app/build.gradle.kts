@@ -23,13 +23,6 @@ val keystoreProperties = Properties().apply {
     if (f.exists()) f.inputStream().use(::load)
 }
 
-fun loadEnv(name: String): Properties = Properties().apply {
-    val f = file("${rootProject.projectDir.parent}/$name")
-    if (f.exists()) f.inputStream().use(::load)
-}
-val env = loadEnv(".env")
-val envDev = loadEnv(".env.dev")
-
 android {
     namespace = "com.anilist.android"
     compileSdk = 36
@@ -80,21 +73,11 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Anilist-dev")
-            resValue(
-                "string",
-                "admob_app_id",
-                envDev.getProperty("admobAppId", "").replace("'", "")
-            )
             signingConfig = signingConfigs.getByName("debug")
         }
 
         create("prod") {
             dimension = "flavor-type"
-            resValue(
-                "string",
-                "admob_app_id",
-                env.getProperty("admobAppId", "").replace("'", "")
-            )
             signingConfig = signingConfigs.getByName("release")
         }
     }

@@ -2,12 +2,7 @@ import 'package:anilist/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(
-    this.title, {
-    super.key,
-    this.action,
-    this.onAction,
-  });
+  const SectionHeader(this.title, {super.key, this.action, this.onAction});
 
   final String title;
   final String? action;
@@ -46,8 +41,11 @@ class SectionHeader extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      size: 14, color: AppColors.primary),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
                 ],
               ),
             ),

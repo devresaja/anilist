@@ -35,17 +35,11 @@ class TenraiApi {
   Future<Map<String, dynamic>> animeCharacters(int id) =>
       _client.get('/anime/$id/characters');
 
-  Future<Map<String, dynamic>> animeStaff(int id) =>
-      _client.get('/anime/$id/staff');
-
   Future<Map<String, dynamic>> animeThemes(int id) =>
       _client.get('/anime/$id/themes');
 
   Future<Map<String, dynamic>> animeRelations(int id) =>
       _client.get('/anime/$id/relations');
-
-  Future<Map<String, dynamic>> animeStatistics(int id) =>
-      _client.get('/anime/$id/statistics');
 
   Future<Map<String, dynamic>> animePictures(int id) =>
       _client.get('/anime/$id/pictures');
@@ -112,6 +106,4 @@ class TenraiApi {
     '/schedules',
     query: {'sfw': true, 'day': ?day, 'page': page, 'limit': limit},
   );
-
-  Future<Map<String, dynamic>> randomAnime() => _client.get('/random/anime');
 }
