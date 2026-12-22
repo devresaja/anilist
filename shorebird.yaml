@@ -10,6 +10,11 @@ flavors:
   dev: 70d9487c-020a-4289-b948-858581ea660c
   prod: 6869b59e-5376-49c9-baeb-9c463dc745c1
 
+# Flutter version every release (and its patches) builds with. Keep it in sync
+# with .fvmrc and the flutter-version input in the workflows. Needs Shorebird
+# 1.6.155+; the workflow passes the same version explicitly, which wins.
+flutter_version: 3.50.2
+
 # auto_update controls if Shorebird should automatically update in the background on launch.
 # If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
 # https://pub.dev/packages/shorebird_code_push

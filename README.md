@@ -173,6 +173,14 @@ Secrets: `FIREBASE_TOKEN`, `FIREBASE_ANDROID_APP_ID`,
 `SHOREBIRD_TOKEN`. If you don't publish or use OTA updates, delete the workflow
 you don't need and the matching secrets.
 
+`SHOREBIRD_TOKEN` must be a Shorebird **API key** (`sb_api_…`): create a service
+account in the Shorebird Console (Settings → Service accounts, role Developer)
+and an API key, then paste it into the repository secret. Tokens from
+`shorebird login:ci` no longer work. The workflows run the latest Shorebird CLI
+(`shorebirdtech/setup-shorebird@v1`) and build every release/patch with Flutter
+3.50.2, pinned in `shorebird.yaml` (`flutter_version`) and in the actions'
+`flutter-version` input.
+
 ## License
 
 Personal use only; commercial use is not allowed. See [LICENSE.md](LICENSE.md).
