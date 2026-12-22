@@ -6,9 +6,11 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   build-patch:
@@ -25,14 +27,14 @@ jobs:
         id: get-version
         run: |
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Decode secrets base64
         run: |
           echo "${{ secrets.ENV }}" | base64 --decode > .env
           echo "${{ secrets.KEY_PROPERTIES }}" | base64 --decode > android/key.properties
-          echo "${{ secrets.KEYSTORE }}" | base64 --decode > android/anilist-keystore.jks  
+          echo "${{ secrets.KEYSTORE }}" | base64 --decode > android/anilist-keystore.jks
 
       - name: Decode google-services.json
         run: |
@@ -44,6 +46,7 @@ jobs:
         with:
           cache: true
           flutter-version: 3.50.2
+
       - run: |
           flutter clean
           flutter pub get
@@ -58,12 +61,18 @@ jobs:
         with:
           cache: true
 
-      - uses: shorebirdtech/shorebird-patch@v0
+      # Patches build with the release's own Flutter version, so no
+      # flutter-version is needed here. Flavor and dart-define must match the
+      # release that is being patched.
+      - name: Shorebird Patch
         id: shorebird-patch
+        uses: shorebirdtech/shorebird-patch@v1
         with:
           platform: android
-          args: --release-version ${{ env.VERSION }} -- --flavor prod --dart-define=FLAVOR=prod
-      
+          release-version: ${{ env.VERSION }}
+          track: stable
+          args: --flavor prod -- --dart-define=FLAVOR=prod
+
       - name: Output Patch Number
         run: echo ${{ steps.shorebird-patch.outputs.patch-number }}
 
@@ -74,35 +83,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Git
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-
-      - name: Create version name
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION_CLEAN=$(echo "${{ needs.build-patch.outputs.version }}" | cut -d'+' -f1)
           TAG="v${VERSION_CLEAN}-patch${{ needs.build-patch.outputs.patch_number }}"
-          echo "TAG=$TAG" >> $GITHUB_ENV
-
-      - name: Create release notes
-        run: |
-          COMMIT_MESSAGE=$(git log -1 --pretty=%B ${GITHUB_SHA})
-          echo "NOTES<<EOF" >> $GITHUB_ENV
-          echo "$COMMIT_MESSAGE" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
-
-      - name: Create release tag
-        run: |
-          git tag ${{ env.TAG }}
-          git push origin ${{ env.TAG }}
-
-      - name: Create GitHub release
-        id: create_release
-        uses: actions/create-release@v1
-        with:
-          tag_name: ${{ env.TAG }}
-          release_name: ${{ env.TAG }}
-          body: ${{ env.NOTES }}
-          draft: false
-          prerelease: false
+          NOTES=$(git log -1 --pretty=%B "$GITHUB_SHA")
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists"
+          else
+            git config user.email "action@github.com"
+            git config user.name "GitHub Action"
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
+          gh release create "$TAG" --title "$TAG" --notes "$NOTES" || gh release edit "$TAG" --title "$TAG" --notes "$NOTES"
