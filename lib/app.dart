@@ -1,82 +1,46 @@
 import 'package:anilist/core/config/app_info.dart';
-import 'package:anilist/core/theme/theme.config.dart';
-import 'package:anilist/core/routes/route.dart';
-import 'package:anilist/global/bloc/app_bloc/app_bloc.dart';
-import 'package:anilist/global/model/user_data.dart';
-import 'package:anilist/modules/my_list/bloc/my_list_bloc.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:anilist/core/router/app_router.dart';
+import 'package:anilist/core/theme/app_theme.dart';
+import 'package:anilist/data/repositories/anime_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-class MyApp extends StatefulWidget {
-  final UserData? userData;
-  final bool isDarkMode;
-  final bool isNotificationEnable;
-  const MyApp({
-    super.key,
-    this.userData,
-    required this.isDarkMode,
-    required this.isNotificationEnable,
-  });
+class AnilistApp extends StatefulWidget {
+  const AnilistApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<AnilistApp> createState() => _AnilistAppState();
 }
 
-class _MyAppState extends State<MyApp> {
-  final _appBloc = AppBloc();
-
-  void _initAppBloc() {
-    _appBloc.add(
-      InitAppEvent(
-        userData: widget.userData,
-        isDarkMode: widget.isDarkMode,
-        isNotificationEnable: widget.isNotificationEnable,
-      ),
-    );
-  }
-
-  late final GoRouter _routes;
-
-  @override
-  void initState() {
-    super.initState();
-    _initAppBloc();
-    _routes = routeConfig(userData: widget.userData);
-  }
+class _AnilistAppState extends State<AnilistApp> {
+  late final GoRouter _router = buildRouter();
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => _appBloc),
-        BlocProvider(create: (context) => MyListBloc()),
-      ],
-      child: BlocBuilder<AppBloc, AppState>(
-        buildWhen: (previous, current) =>
-            previous.isDarkMode != current.isDarkMode,
-        builder: (context, state) {
-          return MaterialApp.router(
-            title: AppInfo.appName,
-            localizationsDelegates: context.localizationDelegates,
-            supportedLocales: context.supportedLocales,
-            locale: context.locale,
-            theme: themeConfig(isDarkMode: state.isDarkMode),
-            debugShowCheckedModeBanner: kDebugMode,
-            routerConfig: _routes,
-            builder: (_, child) => SafeArea(
-              top: false,
-              child: MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.noScaling),
-                child: child!,
-              ),
-            ),
-          );
-        },
+    return MultiProvider(
+      providers: [Provider<AnimeRepository>(create: (_) => AnimeRepository())],
+      child: MaterialApp.router(
+        title: AppInfo.appName,
+        debugShowCheckedModeBanner: kDebugMode,
+        theme: AppTheme.dark,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.dark,
+        routerConfig: _router,
+        localizationsDelegates: [
+          ...context.localizationDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: context.supportedLocales,
+        locale: context.locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.noScaling),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

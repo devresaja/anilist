@@ -33,9 +33,8 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
           cache: true
-          flutter-version: 3.35.3
+          flutter-version: 3.50.2
       - run: |
           flutter clean
           flutter pub get
@@ -63,7 +62,7 @@ jobs:
         id: shorebird-release
         with:
           args: --artifact=apk --flavor prod -- --dart-define=FLAVOR=prod --split-debug-info=symbols --obfuscate
-          flutter-version: 3.35.3
+          flutter-version: 3.50.2
           platform: android
 
       - name: Download Shorebird symbols

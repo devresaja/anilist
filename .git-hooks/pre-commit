@@ -2,7 +2,6 @@
 
 # Regex patterns to detect sensitive value
 PATTERNS=(
-    "ca-app-pub-[0-9]{16}~[0-9]{10}"  # AdMob App ID
     "AIza[0-9A-Za-z_-]{35}"           # Google API Key
 )
 
