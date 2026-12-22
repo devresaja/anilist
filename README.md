@@ -36,7 +36,7 @@ compatible). There are no accounts and no cloud sync — the app is read-only.
 
 | Layer | Choice |
 |---|---|
-| UI | Flutter (stable, pinned with FVM) |
+| UI | Flutter 3.50.2 (pinned in `.fvmrc`, managed with FVM) |
 | State | `provider` + `ChangeNotifier` view models |
 | Navigation | `go_router` (`StatefulShellRoute`, four tabs) |
 | HTTP | `dio` |
@@ -76,7 +76,8 @@ from `android/key.properties`).
 ### Requirements
 
 - [Flutter 3.50.2](https://docs.flutter.dev/get-started/install) via
-  [FVM](https://fvm.app/) (see `.fvmrc`)
+  [FVM](https://fvm.app/) — this is the one version, pinned in `.fvmrc`
+  (`fvm install` fetches it; Dart comes bundled)
 - Android SDK (compileSdk 36, minSdk 24)
 - A Firebase project (Android app only)
 - Firebase CLI (optional, for CI symbols/distribution)
