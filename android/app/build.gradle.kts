@@ -102,6 +102,15 @@ flutter {
     source = "../.."
 }
 
+// Crashlytics 3.x cannot upload its mapping on Gradle 9 (removed
+// groovy.util.XmlSlurper) and lintVital crashes on AGP 9.3. CI uploads the
+// Crashlytics symbols itself, so both tasks are skipped in every build.
+tasks.configureEach {
+    if (name.startsWith("uploadCrashlyticsMappingFile") || name.startsWith("lintVital")) {
+        enabled = false
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
