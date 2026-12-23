@@ -43,6 +43,7 @@ compatible). There are no accounts and no cloud sync — the app is read-only.
 | Localisation | `easy_localization` (`assets/i18n/{en,id}.json`) |
 | Video | `youtube_player` |
 | Crash reports | `firebase_core` + `firebase_crashlytics` only |
+| Ads | `google_mobile_ads` (app-open ad with a 1 per 2 hours AdMob frequency cap, plus a banner under successful search results; demo units on dev) |
 | Build config | `envied` + `build_runner` (Firebase keys from `.env` files) |
 | Misc | `url_launcher`, `package_info_plus`, `shorebird_code_push` |
 

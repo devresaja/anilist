@@ -2,6 +2,7 @@ import 'package:anilist/core/config/app_info.dart';
 import 'package:anilist/core/router/app_router.dart';
 import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
+import 'package:anilist/features/ads/app_open_ad_manager.dart';
 import 'package:anilist/features/update/viewmodel/app_update_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -19,12 +20,16 @@ class AnilistApp extends StatefulWidget {
 class _AnilistAppState extends State<AnilistApp> with WidgetsBindingObserver {
   late final GoRouter _router = buildRouter();
   final AppUpdateController _update = AppUpdateController();
+  final AppOpenAdManager _appOpenAds = AppOpenAdManager();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _update.check());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _update.check();
+      _appOpenAds.start();
+    });
   }
 
   @override
@@ -36,6 +41,7 @@ class _AnilistAppState extends State<AnilistApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _update.dispose();
+    _appOpenAds.dispose();
     super.dispose();
   }
 

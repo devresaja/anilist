@@ -73,11 +73,22 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Anilist-dev")
+            // Google's sample AdMob app id; dev builds use the demo ad unit.
+            resValue(
+                "string",
+                "admob_app_id",
+                "ca-app-pub-3940256099942544~3347511713"
+            )
             signingConfig = signingConfigs.getByName("debug")
         }
 
         create("prod") {
             dimension = "flavor-type"
+            resValue(
+                "string",
+                "admob_app_id",
+                "ca-app-pub-9565586507543690~7361292992"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }

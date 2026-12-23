@@ -13,6 +13,9 @@ abstract class Env {
   /// Tenrai catalogue API — Jikan v4 compatible, no auth, no user data.
   static const String apiBaseUrl = 'https://api.tenrai.org/v1';
 
+  /// True for prod-flavor builds (`--dart-define=FLAVOR=prod`).
+  static bool get isProd => _envType == EnvType.prod;
+
   static String get url => apiBaseUrl;
 
   static String get firebaseAndroidApiKey {
