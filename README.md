@@ -137,15 +137,29 @@ from `android/key.properties`).
    fvm flutter run --flavor dev --dart-define=FLAVOR=dev
    ```
 
+   The in-app update check is off unless the build passes
+   `--dart-define=IN_APP_UPDATE=true` (release builds do). At runtime it also
+   checks the installer package and only runs when the app came from Google
+   Play (`com.android.vending`); sideloaded copies and local builds never call
+   Play Core.
+
 5. **Build a release**
 
+   One Shorebird command produces both artifacts — the Play App Bundle and,
+   because of `--artifact=apk`, the sideload APK — from the same release, so
+   both receive OTA patches:
+
    ```sh
-   fvm flutter build apk --release --flavor prod --dart-define=FLAVOR=prod \
+   shorebird release android --flutter-version=3.50.2 --artifact=apk \
+     --flavor prod -- --dart-define=FLAVOR=prod --dart-define=IN_APP_UPDATE=true \
      --split-debug-info=symbols --obfuscate
    ```
 
-   `prod` needs `android/key.properties` pointing at your keystore; `dev` is
-   signed with the debug key.
+   Outputs: `build/app/outputs/bundle/prodRelease/app-prod-release.aab` and
+   `build/app/outputs/flutter-apk/app-prod-release.apk`. `prod` needs
+   `android/key.properties` pointing at your keystore; `dev` is signed with
+   the debug key. The update banner only appears on Play-installed copies; the
+   sideloaded APK updates manually (or via OTA patches) and skips the check.
 
 ### Optional: pre-commit hook
 
@@ -164,7 +178,7 @@ again after every clone.
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `release-candidate.yml` | tag `v*-rc*` | builds dev APK + AAB, uploads symbols to Crashlytics, pushes to Firebase App Distribution, opens a GitHub pre-release |
-| `release.yml` | push to `main` | builds prod APK + AAB via Shorebird, uploads symbols to Crashlytics, tags and publishes a GitHub release |
+| `release.yml` | push to `main` | builds the prod AAB + sideload APK in one Shorebird release (`--artifact=apk`, `IN_APP_UPDATE=true`), uploads symbols to Crashlytics, tags and publishes a GitHub release |
 | `patch.yml` | push to `main` whose message contains `patch` | ships a Shorebird OTA patch for the current version |
 
 Secrets: `FIREBASE_TOKEN`, `FIREBASE_ANDROID_APP_ID`,

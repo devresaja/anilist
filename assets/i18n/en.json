@@ -185,8 +185,7 @@
     "settings_data_source": "Data source",
     "settings_section_about": "ABOUT",
     "settings_version": "Version",
-    "settings_licenses": "Open source licenses",
-    "settings_terms": "Terms & privacy",
+    "settings_privacy": "Privacy policy",
     "settings_disclaimer": "Anilist is not affiliated with MyAnimeList. Data belongs to its respective owners.",
     "language_sheet_title": "Language",
     "language_sheet_note": "Only applies while the app is open, not saved.",
@@ -204,5 +203,11 @@
     "api_not_found": "This title isn't in the catalogue.",
     "api_generic": "Failed to load data ({status}).",
     "api_generic_no_status": "Failed to load data.",
-    "episode_not_found": "This episode isn't in the catalogue yet."
+    "episode_not_found": "This episode isn't in the catalogue yet.",
+    "update_available": "Update available",
+    "update_subtitle": "New version on Play Store",
+    "update_action": "Update",
+    "update_downloading": "Downloading update…",
+    "update_failed": "Couldn't start the update. Try again.",
+    "update_dismiss": "Dismiss"
 }

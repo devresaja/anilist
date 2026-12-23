@@ -17,6 +17,7 @@ dependencies:
   go_router: ^18.1.5
   easy_localization: ^3.0.7+1
   url_launcher: ^6.3.1
+  flutter_upgrade_version: ^2.0.1
 
   # Networking
   dio: ^5.5.0+1
