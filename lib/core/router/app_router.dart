@@ -9,6 +9,7 @@ import 'package:anilist/features/manga/view/manga_detail_screen.dart';
 import 'package:anilist/features/schedule/view/schedule_screen.dart';
 import 'package:anilist/features/search/view/search_screen.dart';
 import 'package:anilist/features/settings/view/settings_screen.dart';
+import 'package:anilist/features/update/view/update_banner.dart';
 import 'package:anilist/shared/widgets/app_bottom_nav.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -193,7 +194,17 @@ class _AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bg,
       extendBody: true,
-      body: navigationShell,
+      body: Stack(
+        children: [
+          navigationShell,
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: AppLayout.bottomNavInset(context) + 10,
+            child: const AppUpdateBanner(),
+          ),
+        ],
+      ),
       bottomNavigationBar: AppBottomNav(
         index: navigationShell.currentIndex,
         onSelect: (index) => navigationShell.goBranch(

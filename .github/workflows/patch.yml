@@ -71,7 +71,7 @@ jobs:
           platform: android
           release-version: ${{ env.VERSION }}
           track: stable
-          args: --flavor prod -- --dart-define=FLAVOR=prod
+          args: --flavor prod -- --dart-define=FLAVOR=prod --dart-define=IN_APP_UPDATE=true
 
       - name: Output Patch Number
         run: echo ${{ steps.shorebird-patch.outputs.patch-number }}

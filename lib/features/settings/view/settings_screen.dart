@@ -75,14 +75,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 value: AppInfo.fullVersion,
               ),
               _SettingRow(
-                icon: Icons.description_outlined,
-                label: context.tr('settings_licenses'),
-                onTap: () => openExternal('https://pub.dev'),
-              ),
-              _SettingRow(
-                icon: Icons.policy_rounded,
-                label: context.tr('settings_terms'),
-                onTap: () => openExternal('https://tenrai.org/terms'),
+                icon: Icons.privacy_tip_rounded,
+                label: context.tr('settings_privacy'),
+                onTap: () =>
+                    openExternal('https://poketto.xrescode.dev/privacy-policy'),
               ),
             ]),
             const SizedBox(height: 20),

@@ -4,6 +4,7 @@ import 'package:anilist/core/router/app_router.dart';
 import 'package:anilist/core/theme/app_theme.dart';
 import 'package:anilist/data/models/anime.dart';
 import 'package:anilist/data/repositories/anime_repository.dart';
+import 'package:anilist/features/ads/view/search_banner_ad.dart';
 import 'package:anilist/features/search/model/search_filters.dart';
 import 'package:anilist/features/search/view/widgets/filter_sheet.dart';
 import 'package:anilist/features/search/viewmodel/search_viewmodel.dart';
@@ -143,6 +144,14 @@ class _SearchViewState extends State<_SearchView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SearchViewModel>();
+    // Banner shows only once a search has succeeded with results, and stays
+    // out of the way while the keyboard is open.
+    final showBanner =
+        !vm.isDiscovery &&
+        !vm.loading &&
+        vm.error == null &&
+        vm.results.isNotEmpty &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -165,6 +174,7 @@ class _SearchViewState extends State<_SearchView> {
               ),
             ),
             Expanded(child: _body(vm)),
+            SearchBannerAd(visible: showBanner),
           ],
         ),
       ),

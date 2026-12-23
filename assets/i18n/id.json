@@ -185,8 +185,7 @@
     "settings_data_source": "Sumber data",
     "settings_section_about": "TENTANG",
     "settings_version": "Versi",
-    "settings_licenses": "Lisensi open source",
-    "settings_terms": "Syarat & privasi",
+    "settings_privacy": "Kebijakan privasi",
     "settings_disclaimer": "Anilist tidak berafiliasi dengan MyAnimeList. Data milik pemiliknya masing-masing.",
     "language_sheet_title": "Bahasa",
     "language_sheet_note": "Hanya berlaku selama aplikasi terbuka, tidak disimpan.",
@@ -204,5 +203,11 @@
     "api_not_found": "Judul ini tidak ada di katalog.",
     "api_generic": "Gagal memuat data ({status}).",
     "api_generic_no_status": "Gagal memuat data.",
-    "episode_not_found": "Episode ini belum ada di katalog."
+    "episode_not_found": "Episode ini belum ada di katalog.",
+    "update_available": "Update tersedia",
+    "update_subtitle": "Versi baru di Play Store",
+    "update_action": "Update",
+    "update_downloading": "Mengunduh pembaruan…",
+    "update_failed": "Gagal memulai pembaruan. Coba lagi.",
+    "update_dismiss": "Tutup"
 }

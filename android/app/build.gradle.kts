@@ -73,11 +73,22 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Anilist-dev")
+            // Google's sample AdMob app id; dev builds use the demo ad unit.
+            resValue(
+                "string",
+                "admob_app_id",
+                "ca-app-pub-3940256099942544~3347511713"
+            )
             signingConfig = signingConfigs.getByName("debug")
         }
 
         create("prod") {
             dimension = "flavor-type"
+            resValue(
+                "string",
+                "admob_app_id",
+                "ca-app-pub-9565586507543690~7361292992"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -100,15 +111,6 @@ androidComponents {
 
 flutter {
     source = "../.."
-}
-
-// Crashlytics 3.x cannot upload its mapping on Gradle 9 (removed
-// groovy.util.XmlSlurper) and lintVital crashes on AGP 9.3. CI uploads the
-// Crashlytics symbols itself, so both tasks are skipped in every build.
-tasks.configureEach {
-    if (name.startsWith("uploadCrashlyticsMappingFile") || name.startsWith("lintVital")) {
-        enabled = false
-    }
 }
 
 kotlin {

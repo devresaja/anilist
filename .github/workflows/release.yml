@@ -60,15 +60,17 @@ jobs:
           ENGINE_VERSION=$(shorebird doctor | grep 'Engine' | awk '{print $4}')
           echo "ENGINE_VERSION=$ENGINE_VERSION" >> "$GITHUB_ENV"
 
-      # Same Flutter version as .fvmrc / shorebird.yaml. --artifact=apk builds
-      # the App Bundle and, additionally, the APK.
+      # One build creates both artifacts (--artifact=apk also generates the
+      # Play App Bundle). Both belong to the same Shorebird release, so OTA
+      # patches work for the Play AAB and the sideloaded APK. IN_APP_UPDATE
+      # enables the update check; at runtime it only runs on Play installs.
       - name: Shorebird Release
         id: shorebird-release
         uses: shorebirdtech/shorebird-release@v1
         with:
           flutter-version: 3.50.2
           platform: android
-          args: --artifact=apk --flavor prod -- --dart-define=FLAVOR=prod --split-debug-info=symbols --obfuscate
+          args: --artifact=apk --flavor prod -- --dart-define=FLAVOR=prod --dart-define=IN_APP_UPDATE=true --split-debug-info=symbols --obfuscate
 
       - name: Download Shorebird symbols
         run: |
