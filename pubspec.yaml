@@ -2,8 +2,8 @@ name: anilist
 description: "An anime catalogue app: browse, search, schedule and details, powered by the Tenrai API."
 publish_to: 'none'
 
-# latest release: 2.0.0+17
-version: 2.0.0+17
+# latest release: 2.1.0+18
+version: 2.1.0+18
 
 environment:
   sdk: '>=3.9.2 <4.0.0'
