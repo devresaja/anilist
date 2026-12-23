@@ -78,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.privacy_tip_rounded,
                 label: context.tr('settings_privacy'),
                 onTap: () =>
-                    openExternal('https://poketto.xrescode.dev/privacy-policy'),
+                    openExternal('https://anilist.xrescode.dev/privacy'),
               ),
             ]),
             const SizedBox(height: 20),

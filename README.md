@@ -113,24 +113,21 @@ from `android/key.properties`).
    ```
    firebaseAndroidApiKey=''
    firebaseAndroidAppId=''
-   firebaseWebApiKey=''
-   firebaseWebAppId=''
-   firebaseAuthDomain=''
-   firebaseMeasurementId=''
    firebaseMessagingSenderId=''
    firebaseProjectId=''
    firebaseStorageBucket=''
    ```
-
-   The values come from your Firebase project settings. Then generate the
+The values come from your Firebase project settings. Then generate the
    bindings (`.g.dart` files are ignored by git):
 
    ```sh
    fvm dart run build_runner build --delete-conflicting-outputs
    ```
 
-   `build.yaml` keeps `override: true` for local generation; the CI overrides the
-   `.env` path instead.
+   `build.yaml` points local generation at `.env.dev` (`override: true`). For a
+   local prod build regenerate with
+   `--define=envied_generator:envied=path=.env`; CI passes the matching path
+   (`.env` for release, `.env.dev` for release-candidate).
 
 4. **Run**
 
