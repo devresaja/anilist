@@ -59,3 +59,4 @@ app.*.map.json
 .vercel
 .fvmrc
 android/build/
+/AGENTS.md

@@ -36,42 +36,6 @@ abstract class Env {
     }
   }
 
-  static String get firebaseWebApiKey {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.firebaseWebApiKey;
-      case EnvType.dev:
-        return EnvDev.firebaseWebApiKey;
-    }
-  }
-
-  static String get firebaseWebAppId {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.firebaseWebAppId;
-      case EnvType.dev:
-        return EnvDev.firebaseWebAppId;
-    }
-  }
-
-  static String get firebaseAuthDomain {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.firebaseAuthDomain;
-      case EnvType.dev:
-        return EnvDev.firebaseAuthDomain;
-    }
-  }
-
-  static String get firebaseMeasurementId {
-    switch (_envType) {
-      case EnvType.prod:
-        return EnvProd.firebaseMeasurementId;
-      case EnvType.dev:
-        return EnvDev.firebaseMeasurementId;
-    }
-  }
-
   static String get firebaseMessagingSenderId {
     switch (_envType) {
       case EnvType.prod:
