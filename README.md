@@ -43,11 +43,11 @@ compatible). There are no accounts and no cloud sync — the app is read-only.
 | Localisation | `easy_localization` (`assets/i18n/{en,id}.json`) |
 | Video | `youtube_player` |
 | Crash reports | `firebase_core` + `firebase_crashlytics` only |
-| Ads | `google_mobile_ads` (app-open ad with a 1 per 2 hours AdMob frequency cap, plus a banner under successful search results; demo units on dev) |
+| Ads | `google_mobile_ads` (app-open ad only when it loads within 4 seconds of foregrounding, 1 per 2 hours AdMob frequency cap, plus a banner under successful search results; demo units on dev) |
 | Build config | `envied` + `build_runner` (Firebase keys from `.env` files) |
 | Misc | `url_launcher`, `package_info_plus`, `shorebird_code_push` |
 
-No authentication, Firestore, analytics or ads are wired into the app.
+No authentication, Firestore or analytics are wired into the app.
 
 ## Project structure
 
